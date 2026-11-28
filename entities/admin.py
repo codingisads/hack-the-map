@@ -17,7 +17,7 @@ class EntityAdmin(admin.ModelAdmin):
     readonly_fields = ['normalized_name', 'last_submission_at', 'created_at', 'updated_at']
     inlines = [ServiceInline]
 
-    @admin.display(boolean=True, description='Ubicació')
+    @admin.display(boolean=True, description='Ubicación')
     def has_location(self, obj):
         return obj.has_location
 

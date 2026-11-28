@@ -83,21 +83,21 @@
             <tbody>
               {% for entity in page_obj %}
                 <tr>
-                  <td><span class="bo-entity-name">{{ entity.name|default:"Entitat" }}</span></td>
+                  <td><span class="bo-entity-name">{{ entity.name|default:"Entidad" }}</span></td>
                   <td>{{ entity.address|default:"—" }}</td>
                   <td>{{ entity.city|default:"—" }}</td>
                   <td class="bo-actions-cell">
                     <a
                       class="bo-edit-link"
                       href="{% url 'backoffice:entity_edit' entity.pk %}"
-                      aria-label="Editar {{ entity.name|default:'Entitat' }}"
+                      aria-label="Editar {{ entity.name|default:'Entidad' }}"
                       title="Editar entidad"
                     >
                       <svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="18" height="18" fill="currentColor">
                         <path d="M12.146.854a1.5 1.5 0 0 1 2.121 2.121L5.5 11.743 2.586 12.5l.757-2.914z"/>
                         <path d="M1 13.5h14v1H1z"/>
                       </svg>
-                      <span class="visually-hidden">Editar {{ entity.name|default:"Entitat" }}</span>
+                      <span class="visually-hidden">Editar {{ entity.name|default:"Entidad" }}</span>
                     </a>
                   </td>
                 </tr>
@@ -152,7 +152,7 @@
       </div>
       <div class="bo-list-actions-buttons">
         <a class="btn bo-import-button" href="{% url 'entities:import_list' %}">Importar Excel</a>
-        <a class="btn bo-history-button" href="{% url 'entities:import_history' %}">Histórico importaciones</a>
+        <a class="btn bo-history-button" href="{% url 'entities:import_history' %}">Historial de importaciones</a>
       </div>
     </footer>
   </div>

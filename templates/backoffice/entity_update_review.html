@@ -1,27 +1,27 @@
 {% extends "base.html" %}
 
-{% block title %}Proposta · {{ update.entity.name }}{% endblock %}
+{% block title %}Propuesta · {{ update.entity.name }}{% endblock %}
 
 {% block content %}
   <div class="bo-directory">
-    <a class="bo-edit-link" href="{% if update.status == 'pending' %}{% url 'backoffice:entity_update_list' %}{% else %}{% url 'backoffice:entity_update_history' %}{% endif %}">← Tornar a les propostes</a>
+    <a class="bo-edit-link" href="{% if update.status == 'pending' %}{% url 'backoffice:entity_update_list' %}{% else %}{% url 'backoffice:entity_update_history' %}{% endif %}">← Volver a las propuestas</a>
     <header class="bo-page-header">
       <div>
-        <p class="bo-eyebrow">REVISIÓ D'ACTUALITZACIÓ</p>
+        <p class="bo-eyebrow">REVISIÓN DE LA ACTUALIZACIÓN</p>
         <h1>{{ update.entity.name }}</h1>
         <p class="bo-subtitle">
-          Enviada per {{ update.submitter_name }} · {{ update.submitted_at|date:"d/m/Y H:i" }}
+          Enviada por {{ update.submitter_name }} · {{ update.submitted_at|date:"d/m/Y H:i" }}
           {% if update.submitter_email %}· {{ update.submitter_email }}{% endif %}
         </p>
       </div>
     </header>
 
     <section class="bo-list-panel mb-4" aria-labelledby="changes-title">
-      <header class="bo-list-panel-header"><h2 id="changes-title">Canvis proposats</h2></header>
+      <header class="bo-list-panel-header"><h2 id="changes-title">Cambios propuestos</h2></header>
       {% if changes %}
         <div class="table-responsive">
           <table class="table align-middle mb-0">
-            <thead><tr><th scope="col">Camp</th><th scope="col">Dada actual</th><th scope="col">Proposta</th></tr></thead>
+            <thead><tr><th scope="col">Campo</th><th scope="col">Dato actual</th><th scope="col">Propuesta</th></tr></thead>
             <tbody>
               {% for change in changes %}
                 <tr>
@@ -34,15 +34,15 @@
           </table>
         </div>
       {% else %}
-        <p class="p-3 text-secondary mb-0">La proposta no conté canvis respecte a les dades carregades al formulari.</p>
+        <p class="p-3 text-secondary mb-0">La propuesta no contiene cambios respecto a los datos cargados en el formulario.</p>
       {% endif %}
     </section>
 
     <section class="bo-list-panel p-4" aria-labelledby="decision-title">
       <h2 id="decision-title" class="h4">Decisió</h2>
-      <p>Estat: <strong>{{ update.get_status_display }}</strong></p>
+      <p>Estado: <strong>{{ update.get_status_display }}</strong></p>
       {% if update.reviewed_at %}
-        <p>Revisada per {{ update.reviewed_by|default:"usuari eliminat" }} · {{ update.reviewed_at|date:"d/m/Y H:i" }}</p>
+        <p>Revisada por {{ update.reviewed_by|default:"usuario eliminado" }} · {{ update.reviewed_at|date:"d/m/Y H:i" }}</p>
         {% if update.review_note %}<p><strong>Nota:</strong> {{ update.review_note|linebreaksbr }}</p>{% endif %}
       {% else %}
         <form method="post">
@@ -57,9 +57,9 @@
             {{ form.note.label_tag }}
             {{ form.note }}
             {% for error in form.note.errors %}<div class="bo-field-error">{{ error }}</div>{% endfor %}
-            <p class="form-text">El motiu és obligatori si es rebutja la proposta.</p>
+            <p class="form-text">El motivo es obligatorio si se rechaza la propuesta.</p>
           </div>
-          <button class="btn btn-primary" type="submit">Desa la decisió</button>
+          <button class="btn btn-primary" type="submit">Guardar decisión</button>
         </form>
       {% endif %}
     </section>

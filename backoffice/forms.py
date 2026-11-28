@@ -8,7 +8,7 @@ from entities.models import Entity, Service
 
 
 class RegistrationForm(UserCreationForm):
-    email = forms.EmailField(label='Correu electrònic', max_length=254)
+    email = forms.EmailField(label='Correo electrónico', max_length=254)
 
     class Meta(UserCreationForm.Meta):
         model = get_user_model()

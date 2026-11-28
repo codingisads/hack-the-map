@@ -1,31 +1,31 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Accés{% endblock %}
+{% block title %}Acceso{% endblock %}
 {% block content %}
 <div class="row justify-content-center">
   <div class="col-sm-8 col-md-5">
     <div class="card shadow-sm">
       <div class="card-body">
         <img src="{% static 'img/arrels-logo.png' %}" alt="Arrels Fundació" class="d-block mx-auto mb-3" height="72">
-        <h1 class="h4 mb-3 text-center">Iniciar sessió</h1>
+        <h1 class="h4 mb-3 text-center">Iniciar sesión</h1>
         {% if form.errors %}
-          <div class="alert alert-danger">Usuari o contrasenya incorrectes.</div>
+          <div class="alert alert-danger">El usuario o la contraseña son incorrectos.</div>
         {% endif %}
         <form method="post">
           {% csrf_token %}
           <div class="mb-3">
-            <label class="form-label" for="id_username">Usuari</label>
+            <label class="form-label" for="id_username">Usuario</label>
             <input class="form-control" type="text" name="username" id="id_username" autofocus required>
           </div>
           <div class="mb-3">
-            <label class="form-label" for="id_password">Contrasenya</label>
+            <label class="form-label" for="id_password">Contraseña</label>
             <input class="form-control" type="password" name="password" id="id_password" required>
           </div>
           <input type="hidden" name="next" value="{{ next }}">
           <button class="btn btn-primary w-100" type="submit">Entrar</button>
         </form>
         <p class="text-center text-secondary mt-3 mb-0">
-          No tens compte? <a href="{% url 'register' %}">Crear-ne un</a>
+          ¿No tienes cuenta? <a href="{% url 'register' %}">Crea una</a>
         </p>
       </div>
     </div>

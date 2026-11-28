@@ -107,7 +107,11 @@ class EntityDetailApiTests(TestCase):
             ('food', Access.DIRECT), ('sleep', Access.REFERRAL), ('rest', Access.YES),
         ])
         labels = {s['category']: s['access_label'] for s in self.client.get(self.url(entity)).json()['services']}
-        self.assertEqual(labels, {'food': 'Accés directe', 'sleep': 'Cal derivació', 'rest': 'Disponible'})
+        self.assertEqual(labels, {
+            'food': 'Acceso directo',
+            'sleep': 'Requiere derivación',
+            'rest': 'Disponible',
+        })
 
     def test_does_not_expose_contact_data(self):
         entity = make_entity('A')

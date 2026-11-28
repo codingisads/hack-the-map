@@ -35,7 +35,7 @@ class BackofficeEntityViewsTests(TestCase):
         self.assertContains(response, '<span class="bo-entity-name">Entitat de prova</span>')
         self.assertContains(response, 'aria-label="Editar Entitat de prova"')
         self.assertContains(response, reverse('backoffice:entity_edit', args=[self.entity.pk]))
-        self.assertContains(response, 'Histórico importaciones')
+        self.assertContains(response, 'Historial de importaciones')
         self.assertContains(response, reverse('entities:import_history'))
 
     def test_entity_list_searches_name_address_and_city(self):

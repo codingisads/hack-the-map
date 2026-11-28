@@ -8,14 +8,14 @@ from entities.models import ImportBatch
 
 
 class Command(BaseCommand):
-    help = 'Import the Jotform Excel export (same as uploading it in the backoffice).'
+    help = 'Importa la exportación de Excel de Jotform (igual que al subirla desde el panel de administración).'
 
     def add_arguments(self, parser):
-        parser.add_argument('path', type=Path, help='Path to the .xlsx file')
+        parser.add_argument('path', type=Path, help='Ruta al archivo .xlsx')
 
     def handle(self, *args, path, **options):
         if not path.is_file():
-            raise CommandError(f'File not found: {path}')
+            raise CommandError(f'No se encuentra el archivo: {path}')
 
         with path.open('rb') as fh:
             batch = ImportBatch(original_filename=path.name)
@@ -25,9 +25,9 @@ class Command(BaseCommand):
         for message in batch.messages:
             self.stdout.write(f'  - {message}')
         if batch.status == ImportBatch.Status.FAILED:
-            raise CommandError('Import failed.')
+            raise CommandError('La importación ha fallado.')
         self.stdout.write(self.style.SUCCESS(
-            f'Rows read: {batch.rows_read} | entities created: {batch.entities_created} | '
-            f'submissions created: {batch.submissions_created}, updated: {batch.submissions_updated}, '
-            f'unchanged: {batch.submissions_unchanged} | skipped: {batch.rows_skipped}'
+            f'Filas leídas: {batch.rows_read} | entidades creadas: {batch.entities_created} | '
+            f'respuestas creadas: {batch.submissions_created}, actualizadas: {batch.submissions_updated}, '
+            f'sin cambios: {batch.submissions_unchanged} | omitidas: {batch.rows_skipped}'
         ))

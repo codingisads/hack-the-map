@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Actualització de dades{% endblock %}
+{% block title %}Actualización de datos{% endblock %}
 
 {% block content %}
   <header class="public-form-hero">
     <img src="{% static 'img/arrels-logo.png' %}" alt="Arrels Fundació" class="public-form-logo">
-    <span class="public-form-hashtag">#ningúdormintalcarrer</span>
+    <span class="public-form-hashtag">#nadiedurmiendoenlacalle</span>
   </header>
 
   <section class="public-form-intro">
-    <h1 id="page-title">Sobreviure al carrer a Barcelona</h1>
-    <p>Formulari d'actualització de dades per a la guia</p>
+    <h1 id="page-title">Sobrevivir en la calle en Barcelona</h1>
+    <p>Formulario para actualizar los datos de la guía</p>
   </section>
 
   <form method="post" class="public-update-form" aria-labelledby="page-title">
@@ -22,12 +22,12 @@
     {% endif %}
 
     <section class="public-form-section" aria-labelledby="entity-section-title">
-      <h2 class="visually-hidden" id="entity-section-title">Dades de l'entitat</h2>
+      <h2 class="visually-hidden" id="entity-section-title">Datos de la entidad</h2>
       <div class="public-form-field">
         {{ form.entity.label_tag }}
         {{ form.entity }}
         {% for error in form.entity.errors %}<div class="bo-field-error">{{ error }}</div>{% endfor %}
-        <p class="form-text">Selecciona l'entitat registrada per carregar-ne les dades actuals.</p>
+        <p class="form-text">Selecciona la entidad registrada para cargar sus datos actuales.</p>
       </div>
       <div class="public-form-field">
         {{ form.submitter_name.label_tag }}
@@ -43,12 +43,12 @@
             {% for error in field.errors %}<div class="bo-field-error">{{ error }}</div>{% endfor %}
           </div>
         {% else %}
-          {% if field.name == 'latitude' %}<h2 class="public-form-subheading">Coordenades al Google Maps</h2>{% endif %}
+          {% if field.name == 'latitude' %}<h2 class="public-form-subheading">Coordenadas de Google Maps</h2>{% endif %}
           <div class="public-form-field">
             {{ field.label_tag }}
             {{ field }}
             {% if field.help_text %}<p class="form-text">{{ field.help_text }}</p>{% endif %}
-            {% if field.name == 'address' %}<p class="form-text">Carrer, número i pis</p>{% endif %}
+            {% if field.name == 'address' %}<p class="form-text">Calle, número y piso</p>{% endif %}
             {% for error in field.errors %}<div class="bo-field-error">{{ error }}</div>{% endfor %}
           </div>
         {% endif %}
@@ -65,8 +65,8 @@
     </section>
 
     <section class="public-form-section" aria-labelledby="services-title">
-      <h2 id="services-title">Serveis</h2>
-      <p class="text-secondary">Revisa els serveis de l'entitat. Les propostes no s'aplicaran fins que s'hagin validat.</p>
+      <h2 id="services-title">Servicios</h2>
+      <p class="text-secondary">Revisa los servicios de la entidad. Las propuestas no se aplicarán hasta que se validen.</p>
       {% for section in service_sections %}
         <details class="public-service-section" {% if forloop.first %}open{% endif %}>
           <summary>{{ section.label }}</summary>
@@ -79,10 +79,10 @@
               </div>
             {% endfor %}
             {% if section.category == 'health' %}
-              <h3 class="public-form-subheading">Ubicacions dels serveis de salut</h3>
+              <h3 class="public-form-subheading">Ubicaciones de los servicios de salud</h3>
               {% for location in health_locations %}
                 <details class="public-service-section">
-                  <summary>Ubicació {{ location.number }}</summary>
+                  <summary>Ubicación {{ location.number }}</summary>
                   <div class="public-service-fields">
                     {% for field in location.fields %}
                       <div class="public-form-field">
@@ -100,8 +100,8 @@
       {% endfor %}
     </section>
 
-    <p class="public-form-disclaimer">La informació enviada quedarà pendent de revisió per l'equip d'Arrels Fundació. La guia no s'actualitzarà fins que s'hagi validat.</p>
-    <button class="btn btn-primary public-form-submit" type="submit">Envia per validar</button>
+    <p class="public-form-disclaimer">La información enviada quedará pendiente de revisión por el equipo de Arrels Fundació. La guía no se actualizará hasta que se valide.</p>
+    <button class="btn btn-primary public-form-submit" type="submit">Enviar para revisión</button>
   </form>
 
   <script>

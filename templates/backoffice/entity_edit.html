@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}{{ entity.name|default:"Entitat" }}{% endblock %}
+{% block title %}{{ entity.name|default:"Entidad" }}{% endblock %}
 
 {% block content %}
   <a class="bo-back-link" href="{% url 'backoffice:entity_list' %}">← Volver a entidades</a>
   <header class="bo-page-header bo-edit-header">
     <div>
       <p class="bo-eyebrow">EDITAR ENTIDAD</p>
-      <h1>{{ entity.name|default:"Entitat" }}</h1>
+      <h1>{{ entity.name|default:"Entidad" }}</h1>
       <p class="bo-subtitle">Actualiza los datos básicos y los horarios de sus servicios.</p>
     </div>
   </header>

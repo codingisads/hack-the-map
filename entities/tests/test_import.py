@@ -187,7 +187,7 @@ class UploadViewTests(TestCase):
         response = self.client.get(reverse('entities:import_history'))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Histórico de importaciones')
+        self.assertContains(response, 'Historial de importaciones')
 
     def test_upload_imports_file(self):
         self.client.force_login(self.user)

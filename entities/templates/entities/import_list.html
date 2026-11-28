@@ -1,13 +1,13 @@
 {% extends "base.html" %}
-{% block title %}Importacions{% endblock %}
+{% block title %}Importaciones{% endblock %}
 {% block content %}
 <h1 class="h3 mb-4">Importar Excel</h1>
 
 <div class="card shadow-sm mb-4">
   <div class="card-body">
     <p class="text-secondary mb-3">
-      Puja l'exportació del formulari (.xlsx). Les respostes ja importades no es dupliquen:
-      només s'afegeixen les noves i s'actualitzen les que s'han editat.
+      Sube la exportación del formulario (.xlsx). Las respuestas ya importadas no se duplican:
+      solo se añaden las nuevas y se actualizan las que se hayan editado.
     </p>
     <form method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
       {% csrf_token %}
@@ -23,5 +23,5 @@
   </div>
 </div>
 
-<a class="btn btn-outline-primary" href="{% url 'entities:import_history' %}">Histórico importaciones</a>
+<a class="btn btn-outline-primary" href="{% url 'entities:import_history' %}">Historial de importaciones</a>
 {% endblock %}

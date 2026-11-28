@@ -1,21 +1,21 @@
 {% extends "base.html" %}
-{% block title %}Importació{% endblock %}
+{% block title %}Importación{% endblock %}
 {% block content %}
-<a href="{% url 'entities:import_history' %}" class="small">&larr; Histórico importaciones</a>
+<a href="{% url 'entities:import_history' %}" class="small">&larr; Historial de importaciones</a>
 <h1 class="h3 mt-2 mb-1">{{ batch.original_filename }}</h1>
 <p class="text-secondary">
-  {{ batch.uploaded_at|date:"d/m/Y H:i" }} · {{ batch.uploaded_by|default:"línia d'ordres" }} ·
+  {{ batch.uploaded_at|date:"d/m/Y H:i" }} · {{ batch.uploaded_by|default:"línea de comandos" }} ·
   <span class="badge {% if batch.status == 'done' %}text-bg-success{% elif batch.status == 'failed' %}text-bg-danger{% else %}text-bg-secondary{% endif %}">{{ batch.get_status_display }}</span>
 </p>
 
 {% if batch.status == 'done' %}
 <div class="row g-3 mb-4">
-  <div class="col-6 col-md-2"><div class="card"><div class="card-body"><div class="small text-secondary">Files llegides</div><div class="fs-4">{{ batch.rows_read }}</div></div></div></div>
-  <div class="col-6 col-md-2"><div class="card"><div class="card-body"><div class="small text-secondary">Entitats noves</div><div class="fs-4">{{ batch.entities_created }}</div></div></div></div>
-  <div class="col-6 col-md-2"><div class="card"><div class="card-body"><div class="small text-secondary">Respostes noves</div><div class="fs-4">{{ batch.submissions_created }}</div></div></div></div>
+  <div class="col-6 col-md-2"><div class="card"><div class="card-body"><div class="small text-secondary">Filas leídas</div><div class="fs-4">{{ batch.rows_read }}</div></div></div></div>
+  <div class="col-6 col-md-2"><div class="card"><div class="card-body"><div class="small text-secondary">Entidades nuevas</div><div class="fs-4">{{ batch.entities_created }}</div></div></div></div>
+  <div class="col-6 col-md-2"><div class="card"><div class="card-body"><div class="small text-secondary">Respuestas nuevas</div><div class="fs-4">{{ batch.submissions_created }}</div></div></div></div>
   <div class="col-6 col-md-2"><div class="card"><div class="card-body"><div class="small text-secondary">Actualitzades</div><div class="fs-4">{{ batch.submissions_updated }}</div></div></div></div>
-  <div class="col-6 col-md-2"><div class="card"><div class="card-body"><div class="small text-secondary">Sense canvis</div><div class="fs-4">{{ batch.submissions_unchanged }}</div></div></div></div>
-  <div class="col-6 col-md-2"><div class="card"><div class="card-body"><div class="small text-secondary">Ignorades</div><div class="fs-4">{{ batch.rows_skipped }}</div></div></div></div>
+  <div class="col-6 col-md-2"><div class="card"><div class="card-body"><div class="small text-secondary">Sin cambios</div><div class="fs-4">{{ batch.submissions_unchanged }}</div></div></div></div>
+  <div class="col-6 col-md-2"><div class="card"><div class="card-body"><div class="small text-secondary">Ignoradas</div><div class="fs-4">{{ batch.rows_skipped }}</div></div></div></div>
 </div>
 {% endif %}
 

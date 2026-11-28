@@ -212,6 +212,6 @@ def validate_headers(header_row):
         actual = header_row[index] if index < len(header_row) else None
         if not normalize_header(actual).startswith(expected):
             problems.append(
-                f'Columna {index + 1}: s\'esperava «{expected}…» i hi ha «{actual or "(buida)"}»'
+                f'Columna {index + 1}: se esperaba «{expected}…», pero se encontró «{actual or "(vacía)"}»'
             )
     return problems

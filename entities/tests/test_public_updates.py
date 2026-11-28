@@ -52,7 +52,7 @@ class PublicEntityUpdateTests(TestCase):
             self.submit_data(name='Centre actualitzat', address='Carrer Nou, 2'),
         )
 
-        self.assertContains(response, "Hem rebut l'actualització")
+        self.assertContains(response, 'Hemos recibido la actualización')
         self.entity.refresh_from_db()
         update = EntityUpdateRequest.objects.get()
         self.assertEqual(self.entity.name, 'Centre de prova')
@@ -167,4 +167,4 @@ class PublicEntityUpdateTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertFalse(EntityUpdateRequest.objects.exists())
-        self.assertContains(response, 'El formulari ha caducat o no és vàlid')
+        self.assertContains(response, 'El formulario ha caducado o no es válido')

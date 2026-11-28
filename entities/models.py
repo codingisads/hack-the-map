@@ -6,22 +6,22 @@ from django.utils import timezone
 class ServiceCategory(models.TextChoices):
     SLEEP = 'sleep', 'Dormir'
     REST = 'rest', 'Descansar'
-    FOOD = 'food', 'Alimentació'
+    FOOD = 'food', 'Alimentación'
     HYGIENE = 'hygiene', 'Higiene'
-    EMPLOYMENT = 'employment', 'Inserció laboral'
+    EMPLOYMENT = 'employment', 'Inserción laboral'
     STORAGE = 'storage', 'Consigna'
-    ADVICE = 'advice', 'Assessorament'
-    DRUGS = 'drugs', 'Drogodependència'
-    HEALTH = 'health', 'Salut'
-    OTHER = 'other', 'Altres'
+    ADVICE = 'advice', 'Asesoramiento'
+    DRUGS = 'drugs', 'Drogodependencia'
+    HEALTH = 'health', 'Salud'
+    OTHER = 'other', 'Otros'
 
 
 class Access(models.TextChoices):
-    UNKNOWN = '', 'Sense resposta'
+    UNKNOWN = '', 'Sin respuesta'
     NO = 'no', 'No'
     YES = 'yes', 'Sí'
-    DIRECT = 'direct', "Sí, d'accés directe"
-    REFERRAL = 'referral', 'Sí, però cal derivació'
+    DIRECT = 'direct', 'Sí, de acceso directo'
+    REFERRAL = 'referral', 'Sí, pero requiere derivación'
 
 
 AVAILABLE_ACCESS = [Access.YES, Access.DIRECT, Access.REFERRAL]
@@ -29,7 +29,7 @@ AVAILABLE_ACCESS = [Access.YES, Access.DIRECT, Access.REFERRAL]
 
 class ImportBatch(models.Model):
     class Status(models.TextChoices):
-        PENDING = 'pending', 'Pendent'
+        PENDING = 'pending', 'Pendiente'
         DONE = 'done', 'Completada'
         FAILED = 'failed', 'Fallida'
 
@@ -51,8 +51,8 @@ class ImportBatch(models.Model):
 
     class Meta:
         ordering = ['-uploaded_at']
-        verbose_name = 'importació'
-        verbose_name_plural = 'importacions'
+        verbose_name = 'importación'
+        verbose_name_plural = 'importaciones'
 
     def __str__(self):
         return f'{self.original_filename or self.file.name} ({self.uploaded_at:%Y-%m-%d %H:%M})'
@@ -66,10 +66,10 @@ class EntityQuerySet(models.QuerySet):
 
 class Entity(models.Model):
     class Program(models.TextChoices):
-        NONE = '', 'Cap'
-        SIS = 'sis', "Servei d'Inserció Social (SIS)"
-        SAIER = 'saier', "Servei d'Atenció a Immigrants, Emigrants i Refugiats (SAIER)"
-        CUESB = 'cuesb', "Centre d'Urgències i Emergències Socials de Barcelona (CUESB)"
+        NONE = '', 'Ninguno'
+        SIS = 'sis', 'Servicio de Inserción Social (SIS)'
+        SAIER = 'saier', 'Servicio de Atención a Inmigrantes, Emigrantes y Refugiados (SAIER)'
+        CUESB = 'cuesb', 'Centro de Urgencias y Emergencias Sociales de Barcelona (CUESB)'
 
     name = models.CharField(max_length=255)
     # Lowercase, accent/punctuation-free name used to group submissions.
@@ -111,8 +111,8 @@ class Entity(models.Model):
             # Map queries filter by bounding box.
             models.Index(fields=['latitude', 'longitude'], name='entity_location_idx'),
         ]
-        verbose_name = 'entitat'
-        verbose_name_plural = 'entitats'
+        verbose_name = 'entidad'
+        verbose_name_plural = 'entidades'
 
     def __str__(self):
         return self.name
@@ -204,8 +204,8 @@ class Submission(models.Model):
 
     class Meta:
         ordering = ['-submitted_at']
-        verbose_name = 'resposta'
-        verbose_name_plural = 'respostes'
+        verbose_name = 'respuesta'
+        verbose_name_plural = 'respuestas'
 
     def __str__(self):
         return f'{self.entity_name_raw} · {self.submitted_at:%Y-%m-%d}'
@@ -215,9 +215,9 @@ class EntityUpdateRequest(models.Model):
     """Publicly submitted changes awaiting an administrator's review."""
 
     class Status(models.TextChoices):
-        PENDING = 'pending', 'Pendent'
-        APPROVED = 'approved', 'Aprovada'
-        REJECTED = 'rejected', 'Rebutjada'
+        PENDING = 'pending', 'Pendiente'
+        APPROVED = 'approved', 'Aprobada'
+        REJECTED = 'rejected', 'Rechazada'
 
     entity = models.ForeignKey(
         Entity, on_delete=models.PROTECT, related_name='update_requests'
@@ -240,8 +240,8 @@ class EntityUpdateRequest(models.Model):
 
     class Meta:
         ordering = ['-submitted_at', '-id']
-        verbose_name = 'proposta d’actualització'
-        verbose_name_plural = 'propostes d’actualització'
+        verbose_name = 'propuesta de actualización'
+        verbose_name_plural = 'propuestas de actualización'
 
     def __str__(self):
         return f'{self.entity} · {self.get_status_display()} · {self.submitted_at:%Y-%m-%d}'
@@ -252,16 +252,16 @@ class EntityEvent(models.Model):
 
     class Action(models.TextChoices):
         CREATED = 'created', 'Creada'
-        UPDATED = 'updated', 'Actualitzada'
-        HISTORICAL = 'historical', 'Resposta històrica (no aplicada)'
+        UPDATED = 'updated', 'Actualizada'
+        HISTORICAL = 'historical', 'Respuesta histórica (no aplicada)'
         DELETED = 'deleted', 'Eliminada'
         RESTORED = 'restored', 'Restaurada'
         MERGED = 'merged', 'Fusionada'
 
     class Source(models.TextChoices):
-        IMPORT = 'import', 'Importació Excel'
-        MANUAL = 'manual', 'Edició manual'
-        PUBLIC = 'public', 'Formulari públic'
+        IMPORT = 'import', 'Importación de Excel'
+        MANUAL = 'manual', 'Edición manual'
+        PUBLIC = 'public', 'Formulario público'
 
     entity = models.ForeignKey(Entity, on_delete=models.CASCADE, related_name='events')
     action = models.CharField(max_length=12, choices=Action.choices)
@@ -287,8 +287,8 @@ class EntityEvent(models.Model):
 
     class Meta:
         ordering = ['-occurred_at', '-id']
-        verbose_name = 'esdeveniment'
-        verbose_name_plural = 'esdeveniments'
+        verbose_name = 'evento'
+        verbose_name_plural = 'eventos'
 
     def __str__(self):
         return f'{self.entity} · {self.get_action_display()} · {self.occurred_at:%Y-%m-%d}'

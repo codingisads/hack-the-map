@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% block title %}Crear compte{% endblock %}
+{% block title %}Crear cuenta{% endblock %}
 {% block content %}
 <div class="row justify-content-center">
   <div class="col-sm-9 col-md-7 col-lg-6">
     <div class="card shadow-sm">
       <div class="card-body p-4">
-        <h1 class="h4 mb-2">Crear un compte</h1>
-        <p class="text-secondary mb-4">Crea el teu compte per continuar.</p>
+        <h1 class="h4 mb-2">Crear una cuenta</h1>
+        <p class="text-secondary mb-4">Crea tu cuenta para continuar.</p>
 
         {% if form.non_field_errors %}
           <div class="alert alert-danger" role="alert">
@@ -28,11 +28,11 @@
               {% endfor %}
             </div>
           {% endfor %}
-          <button class="btn btn-primary w-100 mt-2" type="submit">Crear compte</button>
+          <button class="btn btn-primary w-100 mt-2" type="submit">Crear cuenta</button>
         </form>
 
         <p class="text-center text-secondary mt-3 mb-0">
-          Ja tens un compte? <a href="{% url 'login' %}">Inicia la sessió</a>
+          ¿Ya tienes una cuenta? <a href="{% url 'login' %}">Inicia sesión</a>
         </p>
       </div>
     </div>

@@ -25,27 +25,27 @@
   const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const LABELS = {
-    referral_required: 'Derivació obligatòria',
-    schedule: 'Horari',
-    appointment: 'Cita prèvia',
-    appointment_how: 'Com es demana cita',
-    women_service: 'Servei per a dones',
-    women_schedule: 'Horari per a dones',
-    pets: 'Animals de companyia',
-    pets_schedule: 'Horari amb animals',
-    observations: 'Observacions',
-    waiting_list: "Llista d'espera",
-    meals: 'Àpats',
-    food_type: 'Tipus de menjar',
-    take_away: 'Per emportar / dins',
-    service_types: 'Tipus de servei',
-    description: 'Descripció',
-    requirements: 'Requisits',
-    consumption_room: 'Sala de consum',
-    health_card_required: 'Cal targeta sanitària',
-    address: 'Adreça',
-    how_to_get_there: 'Com arribar',
-    notes: 'Altres',
+    referral_required: 'Derivación obligatoria',
+    schedule: 'Horario',
+    appointment: 'Cita previa',
+    appointment_how: 'Cómo pedir cita',
+    women_service: 'Servicio para mujeres',
+    women_schedule: 'Horario para mujeres',
+    pets: 'Animales de compañía',
+    pets_schedule: 'Horario de acceso con animales',
+    observations: 'Observaciones',
+    waiting_list: 'Lista de espera',
+    meals: 'Comidas',
+    food_type: 'Tipo de comida',
+    take_away: 'Para llevar',
+    service_types: 'Tipos de servicio',
+    description: 'Descripción',
+    requirements: 'Requisitos',
+    consumption_room: 'Sala de consumo',
+    health_card_required: 'Tarjeta sanitaria necesaria',
+    address: 'Dirección',
+    how_to_get_there: 'Cómo llegar',
+    notes: 'Otras observaciones',
   };
 
   // ------------------------------------------------------------ elements
@@ -85,7 +85,7 @@
 
   // ------------------------------------------------------------ map
   const map = L.map(mapEl, { zoomControl: false }).setView(config.center, config.zoom);
-  L.control.zoom({ position: 'topright', zoomInTitle: 'Apropa', zoomOutTitle: 'Allunya' }).addTo(map);
+  L.control.zoom({ position: 'topright', zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(map);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     // OSM blocks browser tile requests without a Referer, and Django sends
@@ -101,7 +101,7 @@
       const container = L.DomUtil.create('div', 'pick-control');
       container.innerHTML = '<button type="button" id="pick-btn" class="tool-btn" aria-pressed="false">'
         + '<svg class="icon" aria-hidden="true"><use href="#icon-pin"></use></svg>'
-        + '<span>Tria un punt al mapa</span></button>';
+        + '<span>Seleccionar un punto del mapa</span></button>';
       // Clicking the button must not count as a click on the map.
       L.DomEvent.disableClickPropagation(container);
       L.DomEvent.disableScrollPropagation(container);
@@ -164,7 +164,7 @@
     if (services.length) {
       wrapper.append(el('span', {
         className: 'visually-hidden',
-        text: `Serveis: ${services.map((s) => CATEGORY_LABELS[s]).join(', ')}`,
+        text: `Servicios: ${services.map((s) => CATEGORY_LABELS[s]).join(', ')}`,
       }));
     }
     return wrapper;
@@ -192,9 +192,9 @@
     return 2 * 6371000 * Math.asin(Math.sqrt(a));
   }
 
-  const resources = (n) => `${n} ${n === 1 ? 'recurs' : 'recursos'}`;
+  const resources = (n) => `${n} ${n === 1 ? 'recurso' : 'recursos'}`;
 
-  const kmFormat = new Intl.NumberFormat('ca', { maximumFractionDigits: 1 });
+  const kmFormat = new Intl.NumberFormat('es', { maximumFractionDigits: 1 });
   function formatDistance(meters) {
     if (meters < 1000) return `${Math.max(10, Math.round(meters / 10) * 10)} m`;
     return `${kmFormat.format(meters / 1000)} km`;
@@ -228,7 +228,7 @@
 
   function markerLabel(feature) {
     const services = sortServices(feature.services).map((s) => CATEGORY_LABELS[s]).join(', ');
-    return services ? `${feature.name}. Serveis: ${services}` : feature.name;
+    return services ? `${feature.name}. Servicios: ${services}` : feature.name;
   }
 
   function syncMarkers(list) {
@@ -247,7 +247,7 @@
         .bindTooltip(feature.name, { direction: 'top' })
         .on('click', (event) => {
           // While choosing a point, a click on a marker also places the point.
-          if (picking) setPoint(event.latlng.lat, event.latlng.lng, 'el punt triat', 'pick');
+          if (picking) setPoint(event.latlng.lat, event.latlng.lng, 'el punto seleccionado', 'pick');
           else openEntity(feature.id);
         })
         .addTo(map);
@@ -313,14 +313,14 @@
       })));
       loaded = { bounds: area, services, truncated: data.truncated };
       if (data.truncated) {
-        setStatus(`Es mostren els primers ${data.limit} recursos. Apropa't per veure'ls tots.`, true);
+        setStatus(`Se muestran los primeros ${data.limit} recursos. Acerca el mapa para verlos todos.`, true);
       } else if (!point) {
         setStatus('');
       }
       renderList();
     } catch (error) {
       if (error.name === 'AbortError') return;
-      setStatus("No s'han pogut carregar els recursos. Torna-ho a provar.", true);
+      setStatus('No se han podido cargar los recursos. Inténtalo de nuevo.', true);
       console.error(error);
     }
   }
@@ -350,23 +350,23 @@
     let items;
     if (point) {
       items = nearby;
-      resultsTitleEl.textContent = `A menys de ${radiusLabel()} ${pointPhrase()}`;
+      resultsTitleEl.textContent = `A menos de ${radiusLabel()} ${pointPhrase()}`;
       resultsMoreEl.hidden = true;
     } else {
       const view = map.getBounds();
       const visible = Array.from(features.values())
         .filter((f) => markers.has(f.id) && view.contains([f.latitude, f.longitude]))
-        .sort((a, b) => a.name.localeCompare(b.name, 'ca'));
+        .sort((a, b) => a.name.localeCompare(b.name, 'es'));
       items = visible.slice(0, VISIBLE_LIST_MAX);
-      resultsTitleEl.textContent = `${resources(visible.length)} a la zona visible`;
+      resultsTitleEl.textContent = `${resources(visible.length)} en la zona visible`;
       resultsMoreEl.hidden = visible.length <= VISIBLE_LIST_MAX;
-      resultsMoreEl.textContent = `Es mostren els ${VISIBLE_LIST_MAX} primers. Apropa el mapa o cerca una adreça.`;
+      resultsMoreEl.textContent = `Se muestran los ${VISIBLE_LIST_MAX} primeros. Acerca el mapa o busca una dirección.`;
     }
     resultsListEl.replaceChildren(...items.map(resultItem));
     if (!items.length) {
       resultsListEl.append(el('li', { className: 'hint', text: point
-        ? `Cap recurs a menys de ${radiusLabel()}. Prova un radi més gran o canvia els filtres.`
-        : 'No hi ha recursos en aquesta zona. Allunya el mapa o canvia els filtres.' }));
+        ? `No hay recursos a menos de ${radiusLabel()}. Prueba con un radio mayor o cambia los filtros.`
+        : 'No hay recursos en esta zona. Aleja el mapa o cambia los filtros.' }));
     }
   }
 
@@ -383,10 +383,10 @@
 
   // One button: "use my location" or, once a location is chosen, "clear it".
   function updateLocateButton(hasPoint) {
-    const label = hasPoint ? 'Treu la ubicació i mostra tots els recursos' : 'Mostra recursos a prop de la meva ubicació';
+    const label = hasPoint ? 'Quitar ubicación y mostrar todos los recursos' : 'Mostrar recursos cerca de mi ubicación';
     locateBtn.classList.toggle('is-active', hasPoint);
     locateBtn.setAttribute('aria-label', label);
-    locateBtn.title = hasPoint ? 'Treu la ubicació' : 'La meva ubicació';
+    locateBtn.title = hasPoint ? 'Quitar ubicación' : 'Mi ubicación';
     locateBtn.querySelector('use').setAttribute('href', hasPoint ? '#icon-locate-off' : '#icon-locate');
   }
   function radiusLabel() { return formatRadius(currentRadius()); }
@@ -402,14 +402,14 @@
   }
 
   function pointTitle() {
-    if (point.kind === 'geo') return 'La teva ubicació';
-    if (point.kind === 'pick') return 'Punt triat';
+    if (point.kind === 'geo') return 'Tu ubicación';
+    if (point.kind === 'pick') return 'Punto seleccionado';
     return point.label;
   }
 
   function pointPhrase() {
     if (point.kind === 'geo') return 'de tu';
-    if (point.kind === 'pick') return 'del punt triat';
+    if (point.kind === 'pick') return 'del punto seleccionado';
     return `de «${point.label}»`;
   }
 
@@ -435,12 +435,12 @@
       }),
       draggable: true,
       keyboard: false,
-      title: `${title}. Arrossega'l per ajustar la ubicació.`,
+      title: `${title}. Arrástralo para ajustar la ubicación.`,
       zIndexOffset: 900,
     }).bindTooltip(title);
     marker.on('dragend', () => {
       const { lat, lng } = marker.getLatLng();
-      point = { lat, lng, label: 'el punt triat', kind: 'pick' };
+      point = { lat, lng, label: 'el punto seleccionado', kind: 'pick' };
       drawPoint();
       loadNearby();
     });
@@ -495,7 +495,7 @@
 
     nearbyController?.abort();
     nearbyController = new AbortController();
-    setStatus('Buscant recursos a prop…');
+    setStatus('Buscando recursos cercanos…');
     try {
       const data = await getJSON(`${urls.nearby}?${params}`, nearbyController.signal);
       nearby = data.results
@@ -504,20 +504,20 @@
         .sort((a, b) => a.distance_m - b.distance_m);
       syncMarkers(nearby);  // hide everything outside the radius
       loaded = null;        // the visible-area cache no longer matches the markers
-      const filters = services.length ? ' amb els filtres triats' : '';
+      const filters = services.length ? ' con los filtros seleccionados' : '';
       if (!nearby.length) {
-        setStatus(`Cap recurs a menys de ${radiusLabel()}${filters}. Prova un radi més gran.`, true);
+        setStatus(`No hay recursos a menos de ${radiusLabel()}${filters}. Prueba con un radio mayor.`, true);
       } else {
         const count = data.truncated
-          ? `Més de ${NEARBY_MAX} recursos a menys de ${radiusLabel()}${filters}; es mostren els ${NEARBY_MAX} més propers`
-          : `${resources(nearby.length)} a menys de ${radiusLabel()}${filters}`;
-        setStatus(`${count}. El més proper és a ${formatDistance(nearby[0].distance_m)}.`);
+          ? `Más de ${NEARBY_MAX} recursos a menos de ${radiusLabel()}${filters}; se muestran los ${NEARBY_MAX} más cercanos`
+          : `${resources(nearby.length)} a menos de ${radiusLabel()}${filters}`;
+        setStatus(`${count}. El más cercano está a ${formatDistance(nearby[0].distance_m)}.`);
       }
       renderList();
       showDetail(false);
     } catch (error) {
       if (error.name === 'AbortError') return;
-      setStatus("No s'han pogut carregar els recursos propers.", true);
+      setStatus('No se han podido cargar los recursos cercanos.', true);
     }
   }
 
@@ -526,7 +526,7 @@
     picking = true;
     pickBtn.setAttribute('aria-pressed', 'true');
     mapEl.classList.add('is-picking');
-    setStatus("Fes clic al mapa per triar el punt, o prem Intro amb el mapa seleccionat per triar-ne el centre. Esc per cancel·lar.");
+    setStatus('Haz clic en el mapa para seleccionar un punto o pulsa Intro con el mapa seleccionado para elegir el centro. Pulsa Esc para cancelar.');
     mapEl.focus({ preventScroll: true });
   }
 
@@ -545,13 +545,13 @@
     }
   });
   map.on('click', (event) => {
-    if (picking) setPoint(event.latlng.lat, event.latlng.lng, 'el punt triat', 'pick');
+    if (picking) setPoint(event.latlng.lat, event.latlng.lng, 'el punto seleccionado', 'pick');
   });
   mapEl.addEventListener('keydown', (event) => {
     if (picking && event.key === 'Enter') {
       event.preventDefault();
       const center = map.getCenter();
-      setPoint(center.lat, center.lng, 'el punt triat', 'pick');
+      setPoint(center.lat, center.lng, 'el punto seleccionado', 'pick');
     }
   });
   // Radius slider: the circle follows the thumb live; results reload when it
@@ -581,26 +581,26 @@
       return;
     }
     if (!('geolocation' in navigator)) {
-      setStatus('El teu navegador no permet obtenir la ubicació.', true);
+      setStatus('Tu navegador no permite obtener la ubicación.', true);
       return;
     }
     locateBtn.setAttribute('aria-busy', 'true');
-    setStatus('Obtenint la teva ubicació…');
+    setStatus('Obteniendo tu ubicación…');
     navigator.geolocation.getCurrentPosition(
       (position) => {
         locateBtn.removeAttribute('aria-busy');
         const { latitude, longitude } = position.coords;
         searchResultsEl.hidden = true;
-        setPoint(latitude, longitude, 'la teva ubicació', 'geo');
+        setPoint(latitude, longitude, 'tu ubicación', 'geo');
       },
       (error) => {
         locateBtn.removeAttribute('aria-busy');
         const messages = {
-          1: "No has donat permís per accedir a la ubicació. Pots activar-lo a la configuració del navegador o cercar una adreça.",
-          2: "No s'ha pogut determinar la teva ubicació. Prova de cercar una adreça.",
-          3: "S'ha esgotat el temps per obtenir la ubicació. Torna-ho a provar.",
+          1: 'No has dado permiso para acceder a tu ubicación. Puedes activarlo en la configuración del navegador o buscar una dirección.',
+          2: 'No se ha podido determinar tu ubicación. Intenta buscar una dirección.',
+          3: 'Se ha agotado el tiempo para obtener tu ubicación. Inténtalo de nuevo.',
         };
-        setStatus(messages[error.code] || "No s'ha pogut obtenir la ubicació.", true);
+        setStatus(messages[error.code] || 'No se ha podido obtener tu ubicación.', true);
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
     );
@@ -611,27 +611,27 @@
     event.preventDefault();
     const query = searchInput.value.trim();
     if (query.length < 2) {
-      setStatus('Escriu almenys 2 caràcters per cercar.', true);
+      setStatus('Escribe al menos 2 caracteres para buscar.', true);
       searchInput.focus();
       return;
     }
-    setStatus('Cercant…');
+    setStatus('Buscando…');
     try {
       const data = await getJSON(`${urls.search}?${new URLSearchParams({ q: query })}`);
       renderSearchResults(query, data);
     } catch (error) {
-      setStatus("No s'ha pogut fer la cerca. Torna-ho a provar.", true);
+      setStatus('No se ha podido realizar la búsqueda. Inténtalo de nuevo.', true);
     }
   });
 
   function renderSearchResults(query, data) {
     const nodes = [];
     if (data.entities.length) {
-      nodes.push(el('h3', { className: 'group-title', text: 'Entitats' }));
+      nodes.push(el('h3', { className: 'group-title', text: 'Entidades' }));
       nodes.push(el('ol', { className: 'result-list' }, data.entities.map(resultItem)));
     }
     if (data.places.length) {
-      nodes.push(el('h3', { className: 'group-title', text: 'Adreces i llocs' }));
+      nodes.push(el('h3', { className: 'group-title', text: 'Direcciones y lugares' }));
       nodes.push(el('ol', { className: 'result-list' }, data.places.map((place) => {
         const button = el('button', { className: 'result', attrs: { type: 'button' } }, [
           el('span', { className: 'result__pin' }, [icon('locate')]),
@@ -645,13 +645,13 @@
       })));
     }
     if (data.geocoder_error) {
-      nodes.push(el('p', { className: 'hint', text: "La cerca d'adreces no està disponible ara mateix. Prova més tard." }));
+      nodes.push(el('p', { className: 'hint', text: 'La búsqueda de direcciones no está disponible ahora. Inténtalo más tarde.' }));
     }
 
     const total = data.entities.length + data.places.length;
     if (!total) {
       searchResultsEl.hidden = true;
-      setStatus(`No s'ha trobat res per «${query}».`, true);
+      setStatus(`No se han encontrado resultados para «${query}».`, true);
       return;
     }
 
@@ -662,10 +662,10 @@
         searchResultsEl.hidden = true;
         return;
       }
-      $('search-results-title').textContent = 'Altres coincidències';
+      $('search-results-title').textContent = 'Otras coincidencias';
     } else {
-      $('search-results-title').textContent = 'Resultats de la cerca';
-      setStatus(`${total} resultats per «${query}».`);
+      $('search-results-title').textContent = 'Resultados de la búsqueda';
+      setStatus(`${total} resultados para «${query}».`);
     }
     searchResultsBody.replaceChildren(...nodes);
     searchResultsEl.hidden = false;
@@ -687,12 +687,12 @@
     if (fly && known) moveTo([known.latitude, known.longitude], Math.max(map.getZoom(), 16));
 
     if (!detailCache.has(id)) {
-      detailEl.replaceChildren(el('p', { text: 'Carregant la fitxa…' }));
+      detailEl.replaceChildren(el('p', { text: 'Cargando la ficha…' }));
       showDetail(true);
       try {
         detailCache.set(id, await getJSON(urls.detail(id)));
       } catch (error) {
-        detailEl.replaceChildren(backButton(id), el('p', { text: "No s'ha pogut carregar la fitxa." }));
+        detailEl.replaceChildren(backButton(id), el('p', { text: 'No se ha podido cargar la ficha.' }));
         return;
       }
     }
@@ -700,7 +700,7 @@
   }
 
   function backButton(id) {
-    const button = el('button', { className: 'link-btn back', attrs: { type: 'button' } }, [icon('back'), 'Tornar a la llista']);
+    const button = el('button', { className: 'link-btn back', attrs: { type: 'button' } }, [icon('back'), 'Volver a la lista']);
     button.addEventListener('click', () => {
       showDetail(false);
       (resultsListEl.querySelector(`.result[data-id="${id}"]`) || resultsEl).focus();
@@ -729,12 +729,12 @@
     if (entity.how_to_get_there) nodes.push(definitionList([['how_to_get_there', entity.how_to_get_there]]));
     if (entity.google_maps_url && /^https?:\/\//.test(entity.google_maps_url)) {
       const link = el('a', { className: 'external', attrs: { href: entity.google_maps_url, target: '_blank', rel: 'noopener noreferrer' } }, [
-        'Com arribar-hi (Google Maps)', icon('external'), el('span', { className: 'visually-hidden', text: "(s'obre en una pestanya nova)" }),
+        'Cómo llegar (Google Maps)', icon('external'), el('span', { className: 'visually-hidden', text: '(se abre en una pestaña nueva)' }),
       ]);
       nodes.push(el('p', {}, [link]));
     }
 
-    if (!entity.services.length) nodes.push(el('p', { text: 'No hi ha serveis registrats.' }));
+    if (!entity.services.length) nodes.push(el('p', { text: 'No hay servicios registrados.' }));
     // (rendered in the same order as the filters)
     const services = [...entity.services].sort(
       (a, b) => CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category),
@@ -756,7 +756,7 @@
       nodes.push(block);
     }
     if (entity.updated_at) {
-      nodes.push(el('p', { className: 'hint', text: `Darrera actualització: ${new Date(entity.updated_at).toLocaleDateString('ca')}` }));
+      nodes.push(el('p', { className: 'hint', text: `Última actualización: ${new Date(entity.updated_at).toLocaleDateString('es')}` }));
     }
 
     detailEl.replaceChildren(...nodes);

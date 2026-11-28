@@ -1,5 +1,5 @@
 {% load static %}<!doctype html>
-<html lang="ca">
+<html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,36 +9,36 @@
   <link rel="stylesheet" href="{% static 'geomap/map.css' %}">
 </head>
 <body>
-  <a class="skip-link" href="#results">Salta a la llista de recursos</a>
+  <a class="skip-link" href="#results">Saltar a la lista de recursos</a>
 
   {% include "geomap/icons.svg" %}
 
   <div class="layout">
-    <aside class="sidebar" aria-label="Cerca i resultats">
+    <aside class="sidebar" aria-label="Búsqueda y resultados">
       <header class="sidebar__header">
         <div class="brand">
           <a href="https://www.arrelsfundacio.org" class="brand__logo" target="_blank" rel="noopener noreferrer">
-            <img src="{% static 'img/arrels-logo.png' %}" alt="Arrels Fundació (s'obre en una pestanya nova)" height="44">
+            <img src="{% static 'img/arrels-logo.png' %}" alt="Arrels Fundació (se abre en una pestaña nueva)" height="44">
           </a>
           <h1>Mapa de recursos</h1>
         </div>
         <form id="search-form" class="search" role="search" novalidate>
-          <label for="search-input" class="visually-hidden">Cerca una adreça, un lloc o una entitat</label>
+          <label for="search-input" class="visually-hidden">Busca una dirección, un lugar o una entidad</label>
           <div class="search__field">
             <input id="search-input" class="search__input" type="search" name="q"
-                   placeholder="Adreça, lloc o entitat" autocomplete="off" enterkeyhint="search">
-            <button type="submit" class="search__submit" aria-label="Cerca">
+                   placeholder="Dirección, lugar o entidad" autocomplete="off" enterkeyhint="search">
+            <button type="submit" class="search__submit" aria-label="Buscar">
               <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
             </button>
           </div>
           <!-- Toggles: use my location / clear the chosen location (see map.js) -->
           <button type="button" id="locate-btn" class="icon-btn icon-btn--primary"
-                  aria-label="Mostra recursos a prop de la meva ubicació" title="La meva ubicació">
+                  aria-label="Mostrar recursos cerca de mi ubicación" title="Mi ubicación">
             <svg class="icon" aria-hidden="true"><use href="#icon-locate"></use></svg>
           </button>
         </form>
         <div class="radius is-disabled" id="radius">
-          <label for="radius-range" class="radius__label">Radi de cerca</label>
+          <label for="radius-range" class="radius__label">Radio de búsqueda</label>
           <div class="radius__track">
             <!-- The slider moves between anchor points (index into the stops below). -->
             <input type="range" id="radius-range" class="radius__range"
@@ -51,7 +51,7 @@
               {% for value, label in radius_stops %}<span>{{ label }}</span>{% endfor %}
             </div>
           </div>
-          <p id="radius-hint" class="hint radius__hint">Tria una ubicació (cerca, la teva ubicació o un punt al mapa) per ajustar el radi.</p>
+          <p id="radius-hint" class="hint radius__hint">Elige una ubicación (mediante la búsqueda, tu ubicación o un punto del mapa) para ajustar el radio.</p>
         </div>
         {{ radius_values|json_script:"radius-stops-data" }}
 
@@ -59,7 +59,7 @@
       </header>
 
       <fieldset class="filters">
-        <legend>Filtra per servei</legend>
+        <legend>Filtrar por servicio</legend>
         <div class="filters__chips">
           {% for value, label in categories %}
             <label class="chip cat-{{ value }}">
@@ -69,13 +69,13 @@
             </label>
           {% endfor %}
         </div>
-        <button type="button" id="clear-filters" class="link-btn" hidden>Treu els filtres</button>
+        <button type="button" id="clear-filters" class="link-btn" hidden>Quitar filtros</button>
       </fieldset>
 
       <section id="search-results" class="panel" hidden aria-labelledby="search-results-title">
         <div class="panel__header">
-          <h2 id="search-results-title">Resultats de la cerca</h2>
-          <button type="button" class="icon-btn icon-btn--ghost" data-close="search-results" aria-label="Tanca els resultats de la cerca">
+          <h2 id="search-results-title">Resultados de la búsqueda</h2>
+          <button type="button" class="icon-btn icon-btn--ghost" data-close="search-results" aria-label="Cerrar los resultados de la búsqueda">
             <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
           </button>
         </div>

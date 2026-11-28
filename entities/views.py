@@ -93,9 +93,9 @@ def public_update(request):
         token = form.cleaned_data['baseline']
         baseline = request.session.pop(f'entity_update_baseline_{token}', None)
         if not baseline:
-            form.add_error(None, 'El formulari ha caducat o no és vàlid. Torna a seleccionar l’entitat.')
+            form.add_error(None, 'El formulario ha caducado o no es válido. Vuelve a seleccionar la entidad.')
         elif baseline['entity'] != entity.pk:
-            form.add_error('entity', 'Torna a seleccionar l’entitat per carregar-ne les dades actuals.')
+            form.add_error('entity', 'Vuelve a seleccionar la entidad para cargar sus datos actuales.')
         else:
             original = baseline['snapshot']
             current_entity = snapshot_entity(entity)

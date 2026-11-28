@@ -55,9 +55,9 @@ CATEGORY_LABELS = dict(ServiceCategory.choices)
 
 # Short access labels for the public map (the backoffice keeps the form's wording).
 ACCESS_LABELS = {
-    Access.DIRECT: 'Accés directe',
-    Access.REFERRAL: 'Cal derivació',
-    Access.YES: 'Disponible',  # sections answered only "Sí" (Descansar, Altres)
+    Access.DIRECT: 'Acceso directo',
+    Access.REFERRAL: 'Requiere derivación',
+    Access.YES: 'Disponible',  # Sections answered only "Sí" (Rest, Other)
 }
 
 

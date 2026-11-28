@@ -12,61 +12,61 @@ from .updates import (
 
 class ImportExcelForm(forms.Form):
     file = forms.FileField(
-        label='Fitxer Excel (.xlsx)',
+        label='Archivo Excel (.xlsx)',
         validators=[FileExtensionValidator(['xlsx'])],
         widget=forms.ClearableFileInput(attrs={'accept': '.xlsx', 'class': 'form-control'}),
     )
 
 
 ENTITY_FIELD_LABELS = {
-    'name': "Nom de l'entitat",
-    'short_name': 'Nom abreujat',
-    'program': "Si l'entitat és el SIS, SAIER o el CUESB, indica-ho",
-    'address': 'Adreça',
-    'how_to_get_there': 'Com arribar?',
-    'city': 'Ciutat',
-    'postal_code': 'Codi postal',
+    'name': 'Nombre de la entidad',
+    'short_name': 'Nombre abreviado',
+    'program': 'Si la entidad es SIS, SAIER o CUESB, indícalo',
+    'address': 'Dirección',
+    'how_to_get_there': '¿Cómo llegar?',
+    'city': 'Ciudad',
+    'postal_code': 'Código postal',
     'latitude': 'Latitud',
     'longitude': 'Longitud',
-    'google_maps_url': 'Enllaç al Google Maps',
-    'contact_person': 'Persona de contacte',
-    'contact_email': 'Correu electrònic de la persona de contacte',
-    'other_addresses': 'Altres adreces',
+    'google_maps_url': 'Enlace a Google Maps',
+    'contact_person': 'Persona de contacto',
+    'contact_email': 'Correo electrónico de la persona de contacto',
+    'other_addresses': 'Otras direcciones',
 }
 
 SERVICE_FIELD_LABELS = {
-    'access': "S'ofereix aquest servei?",
-    'referral_required': 'És obligatòria la derivació?',
-    'schedule': 'Quins dies i horaris obriu?',
-    'appointment': 'Cal demanar cita prèvia?',
-    'appointment_how': 'Com es demana cita prèvia?',
-    'women_service': 'Hi ha servei específic per a dones?',
-    'women_schedule': 'Horari del servei específic per a dones',
-    'pets': 'Es pot accedir amb animal de companyia?',
-    'pets_schedule': 'Quins són els horaris per accedir amb animal?',
+    'access': '¿Se ofrece este servicio?',
+    'referral_required': '¿Es obligatoria la derivación?',
+    'schedule': '¿Qué días y en qué horario está abierto?',
+    'appointment': '¿Es necesario pedir cita previa?',
+    'appointment_how': '¿Cómo se pide cita previa?',
+    'women_service': '¿Hay un servicio específico para mujeres?',
+    'women_schedule': 'Horario del servicio específico para mujeres',
+    'pets': '¿Se puede acceder con animales de compañía?',
+    'pets_schedule': 'Horario de acceso con animales',
     'observations': 'Observacions',
 }
 
 SERVICE_DETAIL_LABELS = {
-    'waiting_list': "Teniu llista d'espera?",
-    'meals': 'Quins àpats oferiu?',
-    'food_type': 'Quin tipus de menjar?',
-    'take_away': 'El menjar és per emportar?',
-    'service_types': 'Quin tipus de servei ofereixen?',
+    'waiting_list': '¿Tenéis lista de espera?',
+    'meals': '¿Qué comidas ofrecéis?',
+    'food_type': '¿Qué tipo de comida?',
+    'take_away': '¿La comida es para llevar?',
+    'service_types': '¿Qué tipo de servicios ofrecéis?',
     'description': 'Descripció',
-    'requirements': 'Requisits per accedir-hi',
-    'consumption_room': 'Hi ha sala de venopunció?',
-    'health_card_required': 'Cal tenir targeta sanitària?',
+    'requirements': 'Requisitos de acceso',
+    'consumption_room': '¿Hay una sala de consumo supervisado?',
+    'health_card_required': '¿Es necesaria la tarjeta sanitaria?',
 }
 
 HEALTH_LOCATION_LABELS = {
-    'address': 'Adreça',
-    'how_to_get_there': 'Com arribar?',
+    'address': 'Dirección',
+    'how_to_get_there': '¿Cómo llegar?',
     'latitude': 'Latitud',
     'longitude': 'Longitud',
-    'google_maps_url': 'Enllaç al Google Maps',
-    'schedule': 'Dies i horaris',
-    'notes': 'Altres observacions',
+    'google_maps_url': 'Enlace a Google Maps',
+    'schedule': 'Días y horarios',
+    'notes': 'Otras observaciones',
 }
 
 TEXTAREA_FIELDS = {
@@ -88,7 +88,7 @@ class PublicEntityUpdateForm(forms.Form):
     baseline = forms.CharField(required=False, widget=forms.HiddenInput)
     update_contact_details = forms.BooleanField(
         required=False,
-        label='Vull actualitzar les dades de contacte',
+        label='Quiero actualizar los datos de contacto',
         widget=forms.CheckboxInput(attrs={
             'class': 'form-check-input',
             'data-contact-toggle': True,
@@ -96,18 +96,18 @@ class PublicEntityUpdateForm(forms.Form):
     )
     entity = forms.ModelChoiceField(
         queryset=Entity.objects.none(),
-        label='Entitat registrada que vols actualitzar',
-        empty_label='Selecciona la teva entitat',
+        label='Entidad registrada que quieres actualizar',
+        empty_label='Selecciona tu entidad',
         widget=forms.Select(attrs={'class': 'form-select', 'data-entity-select': True}),
     )
     submitter_name = forms.CharField(
         max_length=255,
-        label="Indica'ns el nom de la persona que realitza la trucada",
+        label='Indica el nombre de la persona que realiza la llamada',
         widget=forms.TextInput(attrs={'class': 'form-control', 'autocomplete': 'name'}),
     )
     submitter_email = forms.EmailField(
         required=False,
-        label='Correu electrònic (opcional)',
+        label='Correo electrónico (opcional)',
         widget=forms.EmailInput(attrs={'class': 'form-control', 'autocomplete': 'email'}),
     )
 
@@ -140,8 +140,8 @@ class PublicEntityUpdateForm(forms.Form):
                     field.widget = forms.Textarea(attrs={'class': 'form-control', 'rows': 3})
                 if field_name == 'other_addresses':
                     field.widget.attrs['placeholder'] = (
-                        "Si hi ha algun servei que tingui lloc en una altra adreça a "
-                        "l'esmentada anteriorment, apunta-la aquí"
+                        'Si algún servicio se presta en una dirección distinta a la '
+                        'indicada anteriormente, escríbela aquí'
                     )
                 if field_name == 'contact_person':
                     field.help_text = "Si n'hi ha"

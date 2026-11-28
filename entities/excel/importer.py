@@ -215,7 +215,7 @@ def read_rows(file):
         rows = sheet.iter_rows(values_only=True)
         header = next(rows, None)
         if header is None:
-            raise ImportFormatError(['El fitxer és buit.'])
+            raise ImportFormatError(['El archivo está vacío.'])
         problems = validate_headers(header)
         if problems:
             raise ImportFormatError(problems)
@@ -237,11 +237,11 @@ def import_workbook(file, batch=None):
         name = state['entity']['name']
         if not name:
             result.rows_skipped += 1
-            result.messages.append(f'Fila {line}: sense nom d\'entitat, s\'ha ignorat.')
+            result.messages.append(f'Fila {line}: falta el nombre de la entidad; se ha omitido.')
             continue
         if submitted_at is None:
             result.rows_skipped += 1
-            result.messages.append(f'Fila {line} ({name}): data no vàlida, s\'ha ignorat.')
+            result.messages.append(f'Fila {line} ({name}): fecha no válida; se ha omitido.')
             continue
         raw = raw_cells(header, row)
         prepared.append({
@@ -298,7 +298,7 @@ def _import_one(item, batch, result):
             setattr(submission, key, value)
         submission.save()
         result.submissions_updated += 1
-        note = 'Resposta editada al formulari i reimportada.'
+        note = 'Respuesta editada en el formulario y reimportada.'
     else:
         submission = Submission.objects.create(submission_id=item['key'], **fields)
         result.submissions_created += 1
@@ -324,10 +324,10 @@ def run_batch(batch):
             result = import_workbook(fh, batch=batch)
     except ImportFormatError as exc:
         batch.status = ImportBatch.Status.FAILED
-        batch.messages = ['El fitxer no té el format esperat:'] + exc.problems
+        batch.messages = ['El archivo no tiene el formato esperado:'] + exc.problems
     except Exception as exc:
         batch.status = ImportBatch.Status.FAILED
-        batch.messages = [f'No s\'ha pogut llegir el fitxer: {exc}']
+        batch.messages = [f'No se ha podido leer el archivo: {exc}']
     else:
         batch.status = ImportBatch.Status.DONE
         for key in ('rows_read', 'entities_created', 'submissions_created',

@@ -49,7 +49,7 @@ def _display_update_value(value, field):
         return dict(Access.choices).get(value, value or '—')
     if field.endswith('.details.locations'):
         return '\n'.join(
-            f'Ubicació {index + 1}: ' + ', '.join(
+            f'Ubicación {index + 1}: ' + ', '.join(
                 f'{HEALTH_LOCATION_LABELS[key]}: {item}'
                 for key, item in location.items()
                 if item not in ('', None)
@@ -172,7 +172,7 @@ def entity_update_list(request, history=False):
         updates = updates.filter(status=EntityUpdateRequest.Status.PENDING)
         title = 'Actualizaciones pendientes'
     else:
-        title = 'Histórico de actualizaciones'
+        title = 'Historial de actualizaciones'
     page_obj = Paginator(updates, 30).get_page(request.GET.get('page'))
     return render(
         request,
@@ -232,7 +232,7 @@ def entity_update_review(request, pk):
             category_label = service_labels[parts[1]]
             if len(parts) > 3 and parts[2] == 'details':
                 detail_label = (
-                    'Ubicacions de salut'
+                    'Ubicaciones de salud'
                     if parts[3] == 'locations'
                     else SERVICE_DETAIL_LABELS.get(
                         parts[3], parts[3].replace('_', ' ').capitalize()

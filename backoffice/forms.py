@@ -2,9 +2,9 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
 from django.core.exceptions import ValidationError
-from django.forms import inlineformset_factory
+from django.forms import BaseFormSet, formset_factory, inlineformset_factory
 
-from entities.models import Entity, Service
+from entities.models import Entity, Service, ServiceCategory
 
 
 class RegistrationForm(UserCreationForm):
@@ -104,6 +104,24 @@ ServiceScheduleFormSet = inlineformset_factory(
     form=ServiceScheduleForm,
     extra=0,
     can_delete=False,
+)
+
+SERVICE_SCHEDULE_COUNT = len(ServiceCategory.choices)
+
+
+class EntityServiceScheduleBaseFormSet(BaseFormSet):
+    def clean(self):
+        super().clean()
+        if len(self.forms) != SERVICE_SCHEDULE_COUNT:
+            raise ValidationError('El formulario debe incluir todas las categorías de horarios.')
+
+
+EntityServiceScheduleFormSet = formset_factory(
+    ServiceScheduleForm,
+    formset=EntityServiceScheduleBaseFormSet,
+    extra=SERVICE_SCHEDULE_COUNT,
+    max_num=SERVICE_SCHEDULE_COUNT,
+    validate_max=True,
 )
 
 

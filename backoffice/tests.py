@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from entities.models import Entity, EntityEvent, Service
+from entities.models import Entity, EntityEvent, Service, ServiceCategory
 
 
 class BackofficeEntityViewsTests(TestCase):
@@ -146,21 +146,41 @@ class BackofficeEntityViewsTests(TestCase):
         self.assertEqual(create_response.status_code, 200)
         self.assertContains(create_response, 'NUEVA ENTIDAD')
         self.assertContains(create_response, 'Ciudad')
+        self.assertContains(create_response, 'Asesoramiento · Horario')
+        self.assertContains(create_response, 'Descansar · Horario')
 
+        category_indexes = {
+            category: index
+            for index, (category, _) in enumerate(ServiceCategory.choices)
+        }
+        data = self.entity_create_data({
+            'name': 'Nueva entidad',
+            'address': 'Carrer Nou, 10',
+            'city': 'Barcelona',
+            'contact_email': 'contacto@example.com',
+        })
+        data[f"schedules-{category_indexes['sleep']}-schedule"] = 'Todos los días'
+        data[f"schedules-{category_indexes['rest']}-schedule"] = 'De 20 a 22 h'
+        data[f"schedules-{category_indexes['hygiene']}-schedule"] = 'De 9 a 17 h'
+        data[f"schedules-{category_indexes['advice']}-schedule"] = 'Martes de 10 a 14 h'
         response = self.client.post(
             reverse('backoffice:entity_create'),
-            {
-                'name': 'Nueva entidad',
-                'address': 'Carrer Nou, 10',
-                'city': 'Barcelona',
-                'contact_email': 'contacto@example.com',
-            },
+            data,
         )
 
         entity = Entity.objects.get(name='Nueva entidad')
         self.assertEqual(entity.normalized_name, 'nueva entidad')
         self.assertEqual(entity.address, 'Carrer Nou, 10')
         self.assertEqual(entity.city, 'Barcelona')
+        self.assertEqual(
+            dict(entity.services.values_list('category', 'schedule')),
+            {
+                'sleep': 'Todos los días',
+                'rest': 'De 20 a 22 h',
+                'hygiene': 'De 9 a 17 h',
+                'advice': 'Martes de 10 a 14 h',
+            },
+        )
         self.assertRedirects(
             response, reverse('backoffice:entity_edit', args=[entity.pk])
         )
@@ -168,6 +188,21 @@ class BackofficeEntityViewsTests(TestCase):
         self.assertEqual(event.action, EntityEvent.Action.CREATED)
         self.assertEqual(event.source, EntityEvent.Source.MANUAL)
         self.assertEqual(event.user, self.user)
+
+    @staticmethod
+    def entity_create_data(fields):
+        data = {
+            'schedules-TOTAL_FORMS': str(len(ServiceCategory.choices)),
+            'schedules-INITIAL_FORMS': '0',
+            'schedules-MIN_NUM_FORMS': str(len(ServiceCategory.choices)),
+            'schedules-MAX_NUM_FORMS': str(len(ServiceCategory.choices)),
+        }
+        data.update({
+            f'schedules-{index}-schedule': ''
+            for index in range(len(ServiceCategory.choices))
+        })
+        data.update(fields)
+        return data
 
     def test_entity_list_hides_inactive_entities(self):
         self.client.force_login(self.user)

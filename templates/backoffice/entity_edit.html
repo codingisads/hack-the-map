@@ -37,7 +37,24 @@
         {% endfor %}
       </section>
 
-      {% if formset %}
+      {% if is_create %}
+        <section class="bo-form-section">
+          <h2>Servicios y horarios</h2>
+          {{ schedule_formset.management_form }}
+          {% if schedule_formset.non_form_errors %}
+            <div class="alert alert-danger">{{ schedule_formset.non_form_errors }}</div>
+          {% endif %}
+          {% for section in schedule_sections %}
+            <div class="bo-form-field">
+              <label for="{{ section.form.schedule.id_for_label }}">
+                {{ section.label }} · Horario
+              </label>
+              {{ section.form.schedule }}
+              {% for error in section.form.schedule.errors %}<div class="bo-field-error">{{ error }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+        </section>
+      {% elif formset %}
         <section class="bo-form-section">
           <h2>Horarios</h2>
           {{ formset.management_form }}

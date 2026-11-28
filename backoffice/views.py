@@ -15,12 +15,20 @@ from entities.forms import (
     SERVICE_DETAIL_LABELS,
     SERVICE_FIELD_LABELS,
 )
-from entities.models import Access, Entity, EntityEvent, EntityUpdateRequest, ServiceCategory
+from entities.models import (
+    Access,
+    Entity,
+    EntityEvent,
+    EntityUpdateRequest,
+    Service,
+    ServiceCategory,
+)
 from entities.state import normalize_name
 from entities.updates import UpdateConflict, approve_update_request, request_changes
 
 from .forms import (
     EntityForm,
+    EntityServiceScheduleFormSet,
     EntityUpdateReviewForm,
     RegistrationForm,
     ServiceScheduleFormSet,
@@ -170,13 +178,27 @@ def entity_edit(request, pk):
 
 @login_required
 def entity_create(request):
+    categories = list(ServiceCategory.choices)
     if request.method == 'POST':
         form = EntityForm(request.POST)
-        if form.is_valid():
+        schedule_formset = EntityServiceScheduleFormSet(
+            request.POST, prefix='schedules'
+        )
+        if form.is_valid() and schedule_formset.is_valid():
             with transaction.atomic():
                 entity = form.save(commit=False)
                 entity.normalized_name = normalize_name(entity.name)
                 entity.save()
+                for (category, _), schedule_form in zip(
+                    categories, schedule_formset.forms
+                ):
+                    schedule = schedule_form.cleaned_data.get('schedule', '').strip()
+                    if schedule:
+                        Service.objects.create(
+                            entity=entity,
+                            category=category,
+                            schedule=schedule,
+                        )
                 EntityEvent.objects.create(
                     entity=entity,
                     action=EntityEvent.Action.CREATED,
@@ -187,11 +209,24 @@ def entity_create(request):
             return redirect('backoffice:entity_edit', pk=entity.pk)
     else:
         form = EntityForm()
+        schedule_formset = EntityServiceScheduleFormSet(prefix='schedules')
 
     return render(
         request,
         'backoffice/entity_edit.html',
-        {'entity': None, 'form': form, 'formset': None, 'is_create': True},
+        {
+            'entity': None,
+            'form': form,
+            'formset': None,
+            'schedule_sections': [
+                {'label': label, 'form': service_form}
+                for (_, label), service_form in zip(
+                    categories, schedule_formset.forms
+                )
+            ],
+            'schedule_formset': schedule_formset,
+            'is_create': True,
+        },
     )
 
 

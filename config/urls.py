@@ -5,9 +5,10 @@ from django.urls import include, path
 from django.views.generic import RedirectView
 
 urlpatterns = [
-    path('', RedirectView.as_view(pattern_name='entities:import_list', permanent=False)),
+    path('', RedirectView.as_view(pattern_name='backoffice:entity_list', permanent=False)),
     path('admin/', admin.site.urls),
     path('accounts/', include('django.contrib.auth.urls')),
+    path('backoffice/', include('backoffice.urls')),
     path('backoffice/', include('entities.urls')),
 ]
 

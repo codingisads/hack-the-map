@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Entidades{% endblock %}
+
+{% block content %}
+  <header class="bo-page-header">
+    <div>
+      <p class="bo-eyebrow">BACKOFFICE</p>
+      <h1>Entidades</h1>
+      <p class="bo-subtitle">Consulta y actualiza la información de las entidades.</p>
+    </div>
+    <a class="btn btn-outline-primary" href="{% url 'entities:import_list' %}">Importar Excel</a>
+  </header>
+
+  <div class="bo-list-summary">{{ entities|length }} entidades</div>
+
+  {% if entities %}
+    <section class="bo-entity-grid" aria-label="Listado de entidades">
+      {% for entity in entities %}
+        <a class="bo-entity-card" href="{% url 'backoffice:entity_edit' entity.pk %}">
+          <span class="bo-entity-label">ENTIDAD</span>
+          <h2>{{ entity.name|default:"Entitat" }}</h2>
+          {% if entity.address %}
+            <p>{{ entity.address }}</p>
+          {% else %}
+            <p class="bo-muted">Dirección pendiente</p>
+          {% endif %}
+          <span class="bo-card-action">Editar entidad <span aria-hidden="true">→</span></span>
+        </a>
+      {% endfor %}
+    </section>
+  {% else %}
+    <div class="bo-empty-state">
+      <h2>Aún no hay entidades</h2>
+      <p>Cuando se importen o creen entidades, aparecerán aquí.</p>
+      <a class="btn btn-primary" href="{% url 'entities:import_list' %}">Importar entidades</a>
+    </div>
+  {% endif %}
+{% endblock %}

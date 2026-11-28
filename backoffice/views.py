@@ -1,3 +1,77 @@
-from django.shortcuts import render
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.shortcuts import get_object_or_404, redirect, render
 
-# Create your views here.
+from entities.models import Entity, EntityEvent
+
+from .forms import EntityForm, ServiceScheduleFormSet
+
+
+@login_required
+def entity_list(request):
+    entities = Entity.objects.active().prefetch_related('services')
+    return render(request, 'backoffice/entity_list.html', {'entities': entities})
+
+
+@login_required
+def entity_edit(request, pk):
+    entity = get_object_or_404(Entity.objects.active(), pk=pk)
+    old_name = entity.name
+    old_address = entity.address
+    old_schedules = {
+        service.pk: (service.category, service.schedule)
+        for service in entity.services.all()
+    }
+
+    if request.method == 'POST':
+        form = EntityForm(request.POST, instance=entity)
+        formset = ServiceScheduleFormSet(
+            request.POST, instance=entity, queryset=entity.services.order_by('category')
+        )
+        if form.is_valid() and formset.is_valid():
+            changes = []
+            for field, old_value, new_value in (
+                ('name', old_name, form.cleaned_data['name']),
+                ('address', old_address, form.cleaned_data['address']),
+            ):
+                if old_value != new_value:
+                    changes.append({'field': field, 'old': old_value, 'new': new_value})
+
+            for service_form in formset.forms:
+                service = service_form.instance
+                if service.pk and 'schedule' in service_form.cleaned_data:
+                    category, old_schedule = old_schedules[service.pk]
+                    new_schedule = service_form.cleaned_data['schedule']
+                    if old_schedule != new_schedule:
+                        changes.append({
+                            'field': f'services.{category}.schedule',
+                            'old': old_schedule,
+                            'new': new_schedule,
+                        })
+
+            with transaction.atomic():
+                form.save()
+                formset.save()
+                if changes:
+                    EntityEvent.objects.create(
+                        entity=entity,
+                        action=EntityEvent.Action.UPDATED,
+                        source=EntityEvent.Source.MANUAL,
+                        user=request.user,
+                        changes=changes,
+                    )
+
+            messages.success(request, 'Los datos de la entidad se han guardado.')
+            return redirect('backoffice:entity_edit', pk=entity.pk)
+    else:
+        form = EntityForm(instance=entity)
+        formset = ServiceScheduleFormSet(
+            instance=entity, queryset=entity.services.order_by('category')
+        )
+
+    return render(
+        request,
+        'backoffice/entity_edit.html',
+        {'entity': entity, 'form': form, 'formset': formset},
+    )

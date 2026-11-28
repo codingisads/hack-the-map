@@ -100,6 +100,10 @@ class Entity(models.Model):
 
     class Meta:
         ordering = ['name']
+        indexes = [
+            # Map queries filter by bounding box.
+            models.Index(fields=['latitude', 'longitude'], name='entity_location_idx'),
+        ]
         verbose_name = 'entitat'
         verbose_name_plural = 'entitats'
 

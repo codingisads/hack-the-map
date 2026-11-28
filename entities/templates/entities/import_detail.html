@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Importació{% endblock %}
 {% block content %}
-<a href="{% url 'entities:import_list' %}" class="small">&larr; Importacions</a>
+<a href="{% url 'entities:import_history' %}" class="small">&larr; Histórico importaciones</a>
 <h1 class="h3 mt-2 mb-1">{{ batch.original_filename }}</h1>
 <p class="text-secondary">
   {{ batch.uploaded_at|date:"d/m/Y H:i" }} · {{ batch.uploaded_by|default:"línia d'ordres" }} ·

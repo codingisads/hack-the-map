@@ -36,6 +36,37 @@ class BackofficeEntityViewsTests(TestCase):
         self.assertContains(
             response, reverse('backoffice:entity_edit', args=[self.entity.pk])
         )
+        self.assertContains(response, 'Histórico importaciones')
+        self.assertContains(response, reverse('entities:import_history'))
+
+    def test_entity_list_searches_name_address_and_city(self):
+        self.client.force_login(self.user)
+        self.entity.city = 'Barcelona'
+        self.entity.save(update_fields=['city'])
+        other = Entity.objects.create(
+            name='Otra entidad',
+            normalized_name='otra entidad',
+            address='Avenida Central',
+        )
+
+        for query in ('Entitat de prova', 'Carrer Major', 'Barcelona'):
+            with self.subTest(query=query):
+                response = self.client.get(
+                    reverse('backoffice:entity_list'), {'q': query}
+                )
+                self.assertContains(response, 'Entitat de prova')
+                self.assertNotContains(response, other.name)
+                self.assertEqual(response.context['query'], query)
+
+    def test_entity_list_search_no_results_has_clear_action(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(
+            reverse('backoffice:entity_list'), {'q': 'does not exist'}
+        )
+
+        self.assertContains(response, 'No hay resultados')
+        self.assertContains(response, 'Mostrar todas las entidades')
 
     def test_edit_page_loads(self):
         self.client.force_login(self.user)

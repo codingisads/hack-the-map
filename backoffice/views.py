@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
@@ -10,8 +11,19 @@ from .forms import EntityForm, ServiceScheduleFormSet
 
 @login_required
 def entity_list(request):
-    entities = Entity.objects.active().prefetch_related('services')
-    return render(request, 'backoffice/entity_list.html', {'entities': entities})
+    query = request.GET.get('q', '').strip()
+    entities = Entity.objects.active()
+    if query:
+        entities = entities.filter(
+            Q(name__icontains=query)
+            | Q(address__icontains=query)
+            | Q(city__icontains=query)
+        )
+    return render(
+        request,
+        'backoffice/entity_list.html',
+        {'entities': entities, 'query': query},
+    )
 
 
 @login_required

@@ -176,6 +176,19 @@ class UploadViewTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn(reverse('login'), response['Location'])
 
+    def test_import_history_requires_login(self):
+        response = self.client.get(reverse('entities:import_history'))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse('login'), response['Location'])
+
+    def test_import_history_page_loads(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse('entities:import_history'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Histórico de importaciones')
+
     def test_upload_imports_file(self):
         self.client.force_login(self.user)
         data = make_workbook([make_row('1001', 'Menjador Navas', D1)]).read()

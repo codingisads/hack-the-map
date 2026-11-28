@@ -9,26 +9,26 @@
   <link href="{% static 'backoffice/backoffice.css' %}" rel="stylesheet">
 </head>
 <body class="bg-light">
-  <nav class="navbar navbar-expand bg-white border-bottom mb-4">
+  <a class="bo-skip-link" href="#main-content">Saltar al contenido principal</a>
+  <nav class="navbar navbar-expand bg-white border-bottom mb-4" aria-label="Navegación principal">
     <div class="container">
       <a class="navbar-brand fw-semibold" href="/">Arrels Fundació</a>
       {% if user.is_authenticated %}
         <ul class="navbar-nav me-auto">
           <li class="nav-item"><a class="nav-link" href="{% url 'backoffice:entity_list' %}">Entitats</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'entities:import_list' %}">Importacions</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'geomap:map' %}">Mapa</a></li>
         </ul>
         <form method="post" action="{% url 'logout' %}" class="d-flex align-items-center gap-2">
           {% csrf_token %}
           <span class="text-secondary small">{{ user.get_username }}</span>
-          <button class="btn btn-sm btn-outline-secondary">Sortir</button>
+          <button class="btn btn-sm btn-outline-secondary" type="submit">Sortir</button>
         </form>
       {% endif %}
     </div>
   </nav>
-  <main class="container pb-5">
+  <main class="container pb-5" id="main-content" tabindex="-1">
     {% if messages %}
-      <div class="mb-3" aria-live="polite">
+      <div class="mb-3" aria-live="polite" aria-atomic="true">
         {% for message in messages %}
           <div class="alert alert-{{ message.tags|default:'info' }} mb-2">{{ message }}</div>
         {% endfor %}

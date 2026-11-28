@@ -1,3 +1,20 @@
+.bo-skip-link {
+  position: absolute;
+  z-index: 10;
+  top: .5rem;
+  left: .5rem;
+  transform: translateY(-200%);
+  padding: .65rem 1rem;
+  border-radius: .35rem;
+  background: #fff;
+  color: #172b4d;
+  font-weight: 600;
+}
+
+.bo-skip-link:focus {
+  transform: translateY(0);
+}
+
 .bo-page-header {
   display: flex;
   justify-content: space-between;
@@ -11,6 +28,13 @@
   color: #172b4d;
   font-size: clamp(1.8rem, 4vw, 2.4rem);
   font-weight: 700;
+}
+
+.bo-header-actions {
+  display: flex;
+  min-width: 220px;
+  flex-direction: column;
+  gap: .6rem;
 }
 
 .bo-eyebrow {
@@ -27,9 +51,36 @@
 }
 
 .bo-list-summary {
-  margin-bottom: .85rem;
+  margin: 1.25rem 0 .85rem;
   color: #64748b;
   font-size: .9rem;
+}
+
+.bo-search {
+  max-width: 760px;
+  margin: 1.75rem 0 0;
+}
+
+.bo-search > label {
+  display: block;
+  margin-bottom: .45rem;
+  color: #334155;
+  font-weight: 600;
+}
+
+.bo-search-controls {
+  display: flex;
+  gap: .6rem;
+}
+
+.bo-search-controls .form-control {
+  min-width: 0;
+}
+
+.bo-search-hint {
+  margin: .4rem 0 0;
+  color: #64748b;
+  font-size: .85rem;
 }
 
 .bo-entity-grid {
@@ -58,6 +109,11 @@
   box-shadow: 0 .5rem 1.5rem rgb(15 23 42 / 8%);
 }
 
+.bo-entity-card:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+
 .bo-entity-label {
   color: #2563eb;
   font-size: .7rem;
@@ -79,7 +135,7 @@
 }
 
 .bo-muted {
-  color: #94a3b8 !important;
+  color: #64748b !important;
 }
 
 .bo-card-action {
@@ -178,5 +234,28 @@
   .bo-page-header {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .bo-header-actions {
+    width: 100%;
+  }
+
+  .bo-search-controls {
+    flex-wrap: wrap;
+  }
+
+  .bo-search-controls .form-control {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bo-entity-card {
+    transition: none;
+  }
+
+  .bo-entity-card:hover,
+  .bo-entity-card:focus-visible {
+    transform: none;
   }
 }

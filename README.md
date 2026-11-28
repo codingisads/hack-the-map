@@ -25,7 +25,7 @@ python -m venv .venv
 
 ## Importing the Excel export
 
-Open the entity list at `/backoffice/`. Select an entity to edit its name, address, and service schedules. Upload the form export (.xlsx) at `/backoffice/imports/`, or from the command line:
+Open the entity list at `/backoffice/`. Select an entity to edit its name, address, and service schedules. Upload the form export (.xlsx) at `/backoffice/imports/`; view import history at `/backoffice/imports/history/`. You can also import from the command line:
 
 ```powershell
 .\.venv\Scripts\python.exe manage.py import_excel path\to\export.xlsx

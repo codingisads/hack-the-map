@@ -6,19 +6,50 @@
   <header class="bo-page-header">
     <div>
       <p class="bo-eyebrow">BACKOFFICE</p>
-      <h1>Entidades</h1>
+      <h1 id="page-title">Entidades</h1>
       <p class="bo-subtitle">Consulta y actualiza la información de las entidades.</p>
     </div>
-    <a class="btn btn-outline-primary" href="{% url 'entities:import_list' %}">Importar Excel</a>
+    <div class="bo-header-actions">
+      <a class="btn btn-primary" href="{% url 'entities:import_list' %}">Importar Excel</a>
+      <a class="btn btn-outline-primary" href="{% url 'entities:import_history' %}">Histórico importaciones</a>
+    </div>
   </header>
 
-  <div class="bo-list-summary">{{ entities|length }} entidades</div>
+  <form class="bo-search" method="get" role="search" aria-label="Buscar entidades">
+    <label for="entity-search">Buscar entidades</label>
+    <div class="bo-search-controls">
+      <input
+        class="form-control"
+        id="entity-search"
+        name="q"
+        type="search"
+        value="{{ query }}"
+        placeholder="Nombre, dirección o ciudad"
+        aria-describedby="entity-search-hint"
+      >
+      <button class="btn btn-primary" type="submit">Buscar</button>
+      {% if query %}
+        <a class="btn btn-outline-secondary" href="{% url 'backoffice:entity_list' %}">Limpiar</a>
+      {% endif %}
+    </div>
+    <p class="bo-search-hint" id="entity-search-hint">Puedes buscar por nombre, dirección o ciudad.</p>
+  </form>
+
+  {% with result_count=entities|length %}
+    <p class="bo-list-summary" role="status" aria-live="polite">
+      {% if query %}
+        {{ result_count }} resultado{% if result_count != 1 %}s{% endif %} para «{{ query }}»
+      {% else %}
+        {{ result_count }} entidad{% if result_count != 1 %}es{% endif %}
+      {% endif %}
+    </p>
+  {% endwith %}
 
   {% if entities %}
-    <section class="bo-entity-grid" aria-label="Listado de entidades">
+    <section class="bo-entity-grid" aria-labelledby="page-title">
       {% for entity in entities %}
         <a class="bo-entity-card" href="{% url 'backoffice:entity_edit' entity.pk %}">
-          <span class="bo-entity-label">ENTIDAD</span>
+          <span class="bo-entity-label" aria-hidden="true">ENTIDAD</span>
           <h2>{{ entity.name|default:"Entitat" }}</h2>
           {% if entity.address %}
             <p>{{ entity.address }}</p>
@@ -30,10 +61,16 @@
       {% endfor %}
     </section>
   {% else %}
-    <div class="bo-empty-state">
-      <h2>Aún no hay entidades</h2>
-      <p>Cuando se importen o creen entidades, aparecerán aquí.</p>
-      <a class="btn btn-primary" href="{% url 'entities:import_list' %}">Importar entidades</a>
-    </div>
+    <section class="bo-empty-state" aria-labelledby="empty-title">
+      {% if query %}
+        <h2 id="empty-title">No hay resultados</h2>
+        <p>No encontramos entidades que coincidan con «{{ query }}».</p>
+        <a class="btn btn-outline-primary" href="{% url 'backoffice:entity_list' %}">Mostrar todas las entidades</a>
+      {% else %}
+        <h2 id="empty-title">Aún no hay entidades</h2>
+        <p>Cuando se importen entidades, aparecerán aquí.</p>
+        <a class="btn btn-primary" href="{% url 'entities:import_list' %}">Importar entidades</a>
+      {% endif %}
+    </section>
   {% endif %}
 {% endblock %}

@@ -18,7 +18,28 @@ from entities.forms import (
 from entities.models import Access, Entity, EntityEvent, EntityUpdateRequest, ServiceCategory
 from entities.updates import UpdateConflict, approve_update_request, request_changes
 
-from .forms import EntityForm, EntityUpdateReviewForm, ServiceScheduleFormSet
+from .forms import (
+    EntityForm,
+    EntityUpdateReviewForm,
+    RegistrationForm,
+    ServiceScheduleFormSet,
+)
+
+
+def register(request):
+    if request.user.is_authenticated:
+        return redirect('backoffice:entity_list')
+
+    if request.method == 'POST':
+        form = RegistrationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return redirect('backoffice:entity_list')
+    else:
+        form = RegistrationForm()
+
+    return render(request, 'registration/register.html', {'form': form})
 
 
 def _display_update_value(value, field):
@@ -37,22 +58,6 @@ def _display_update_value(value, field):
             if any(item not in ('', None) for item in location.values())
         ) or '—'
     return str(value) if value not in ('', None) else '—'
-
-
-def register(request):
-    if request.user.is_authenticated:
-        return redirect('backoffice:entity_list')
-
-    if request.method == 'POST':
-        form = RegistrationForm(request.POST)
-        if form.is_valid():
-            user = form.save()
-            login(request, user)
-            return redirect('backoffice:entity_list')
-    else:
-        form = RegistrationForm()
-
-    return render(request, 'registration/register.html', {'form': form})
 
 
 @login_required

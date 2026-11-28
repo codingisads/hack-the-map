@@ -42,3 +42,12 @@ Open the entity list at `/backoffice/`. Select an entity to edit its name, addre
 ```powershell
 .\.venv\Scripts\python.exe manage.py test
 ```
+
+## Before pushing changes
+
+Pull the latest changes before pushing your work:
+
+```powershell
+git pull
+git push
+```

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+  <div class="bo-directory">
+    <header class="bo-page-header">
+      <div>
+        <h1 id="page-title">{{ title }}</h1>
+        <p class="bo-subtitle">Revisa les propostes abans de modificar les dades de la guia.</p>
+      </div>
+      <div class="bo-header-actions">
+        {% if history %}
+          <a class="btn btn-outline-primary" href="{% url 'backoffice:entity_update_list' %}">Veure pendents</a>
+        {% else %}
+          <a class="btn btn-outline-primary" href="{% url 'backoffice:entity_update_history' %}">Veure l'històric</a>
+        {% endif %}
+      </div>
+    </header>
+
+    {% if page_obj.object_list %}
+      <div class="table-responsive bg-white border rounded">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col">Entitat</th>
+              <th scope="col">Enviada per</th>
+              <th scope="col">Data</th>
+              <th scope="col">Estat</th>
+              {% if history %}<th scope="col">Revisada per</th>{% endif %}
+              <th scope="col"><span class="visually-hidden">Accions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for update in page_obj %}
+              <tr>
+                <td>{{ update.entity.name }}</td>
+                <td>{{ update.submitter_name }}</td>
+                <td>{{ update.submitted_at|date:"d/m/Y H:i" }}</td>
+                <td>{{ update.get_status_display }}</td>
+                {% if history %}<td>{{ update.reviewed_by|default:"—" }}</td>{% endif %}
+                <td><a class="btn btn-sm btn-outline-primary" href="{% url 'backoffice:entity_update_review' update.pk %}">Revisar</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="mt-3" aria-label="Paginació de propostes">
+          <ul class="pagination">
+            {% if page_obj.has_previous %}
+              <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+              <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Següent</a></li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
+    {% else %}
+      <section class="bo-empty-state">
+        <h2>{% if history %}Encara no hi ha propostes{% else %}No hi ha propostes pendents{% endif %}</h2>
+        <p>{% if history %}Les propostes enviades apareixeran aquí.{% else %}Les noves actualitzacions apareixeran aquí per revisar-les.{% endif %}</p>
+      </section>
+    {% endif %}
+  </div>
+{% endblock %}

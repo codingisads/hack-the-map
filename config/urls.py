@@ -4,8 +4,11 @@ from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import RedirectView
 
+from entities.views import public_update
+
 urlpatterns = [
     path('', RedirectView.as_view(pattern_name='backoffice:entity_list', permanent=False)),
+    path('actualitzar/', public_update, name='public_update'),
     path('admin/', admin.site.urls),
     path('accounts/', include('django.contrib.auth.urls')),
     path('backoffice/', include('backoffice.urls')),

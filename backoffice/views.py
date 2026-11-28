@@ -1,14 +1,41 @@
 from django.contrib import messages
+from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
 from django.db.models.functions import Lower
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
-from entities.models import Entity, EntityEvent
+from entities.forms import (
+    ENTITY_FIELD_LABELS,
+    HEALTH_LOCATION_LABELS,
+    SERVICE_DETAIL_LABELS,
+    SERVICE_FIELD_LABELS,
+)
+from entities.models import Access, Entity, EntityEvent, EntityUpdateRequest, ServiceCategory
+from entities.updates import UpdateConflict, approve_update_request, request_changes
 
-from .forms import EntityForm, ServiceScheduleFormSet
+from .forms import EntityForm, EntityUpdateReviewForm, ServiceScheduleFormSet
+
+
+def _display_update_value(value, field):
+    if field == 'program':
+        return dict(Entity.Program.choices).get(value, value or '—')
+    if field.endswith('.access'):
+        return dict(Access.choices).get(value, value or '—')
+    if field.endswith('.details.locations'):
+        return '\n'.join(
+            f'Ubicació {index + 1}: ' + ', '.join(
+                f'{HEALTH_LOCATION_LABELS[key]}: {item}'
+                for key, item in location.items()
+                if item not in ('', None)
+            )
+            for index, location in enumerate(value)
+            if any(item not in ('', None) for item in location.values())
+        ) or '—'
+    return str(value) if value not in ('', None) else '—'
 
 
 @login_required
@@ -107,4 +134,96 @@ def entity_edit(request, pk):
         request,
         'backoffice/entity_edit.html',
         {'entity': entity, 'form': form, 'formset': formset},
+    )
+
+
+@staff_member_required(login_url='login')
+def entity_update_list(request, history=False):
+    updates = EntityUpdateRequest.objects.select_related('entity', 'reviewed_by')
+    if not history:
+        updates = updates.filter(status=EntityUpdateRequest.Status.PENDING)
+        title = 'Actualizaciones pendientes'
+    else:
+        title = 'Histórico de actualizaciones'
+    page_obj = Paginator(updates, 30).get_page(request.GET.get('page'))
+    return render(
+        request,
+        'backoffice/entity_update_list.html',
+        {'page_obj': page_obj, 'title': title, 'history': history},
+    )
+
+
+@staff_member_required(login_url='login')
+def entity_update_review(request, pk):
+    update = get_object_or_404(
+        EntityUpdateRequest.objects.select_related('entity', 'reviewed_by'),
+        pk=pk,
+    )
+    form = EntityUpdateReviewForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        if update.status != EntityUpdateRequest.Status.PENDING:
+            messages.error(request, 'Esta propuesta ya se ha revisado.')
+            return redirect('backoffice:entity_update_review', pk=update.pk)
+
+        note = form.cleaned_data['note'].strip()
+        if form.cleaned_data['action'] == 'approve':
+            try:
+                applied = approve_update_request(update, request.user, note)
+            except UpdateConflict as exc:
+                messages.error(
+                    request,
+                    'No se puede aprobar porque estos datos cambiaron desde el envío: '
+                    + ', '.join(exc.fields),
+                )
+                return redirect('backoffice:entity_update_review', pk=update.pk)
+            if applied:
+                messages.success(request, 'Propuesta aprobada y cambios aplicados.')
+            else:
+                messages.error(request, 'Esta propuesta ya se ha revisado.')
+        else:
+            with transaction.atomic():
+                locked = EntityUpdateRequest.objects.select_for_update().get(pk=update.pk)
+                if locked.status != EntityUpdateRequest.Status.PENDING:
+                    messages.error(request, 'Esta propuesta ya se ha revisado.')
+                    return redirect('backoffice:entity_update_review', pk=update.pk)
+                locked.status = EntityUpdateRequest.Status.REJECTED
+                locked.reviewed_by = request.user
+                locked.reviewed_at = timezone.now()
+                locked.review_note = note
+                locked.save(
+                    update_fields=['status', 'reviewed_by', 'reviewed_at', 'review_note']
+                )
+            messages.success(request, 'Propuesta rechazada y guardada en el histórico.')
+        return redirect('backoffice:entity_update_review', pk=update.pk)
+
+    changes = request_changes(update)
+    service_labels = dict(ServiceCategory.choices)
+    for change in changes:
+        parts = change['field'].split('.')
+        if parts[0] == 'services':
+            category_label = service_labels[parts[1]]
+            if len(parts) > 3 and parts[2] == 'details':
+                detail_label = (
+                    'Ubicacions de salut'
+                    if parts[3] == 'locations'
+                    else SERVICE_DETAIL_LABELS.get(
+                        parts[3], parts[3].replace('_', ' ').capitalize()
+                    )
+                )
+                change['label'] = f'{category_label} · {detail_label}'
+            else:
+                change['label'] = (
+                    f'{category_label} · '
+                    f'{SERVICE_FIELD_LABELS.get(parts[2], parts[2].replace("_", " ").capitalize())}'
+                )
+        else:
+            change['label'] = ENTITY_FIELD_LABELS.get(
+                parts[0], parts[0].replace('_', ' ').capitalize()
+            )
+        change['old_display'] = _display_update_value(change['old'], change['field'])
+        change['new_display'] = _display_update_value(change['new'], change['field'])
+    return render(
+        request,
+        'backoffice/entity_update_review.html',
+        {'update': update, 'changes': changes, 'form': form},
     )

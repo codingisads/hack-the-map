@@ -16,9 +16,13 @@
         <img src="{% static 'img/arrels-logo.png' %}" alt="Arrels Fundació" height="40">
         <span class="text-secondary small fw-normal">Backoffice</span>
       </a>
+      <a class="nav-link" href="{% url 'public_update' %}">Actualitza dades</a>
       {% if user.is_authenticated %}
         <ul class="navbar-nav me-auto">
           <li class="nav-item"><a class="nav-link" href="{% url 'backoffice:entity_list' %}">Entitats</a></li>
+          {% if user.is_staff %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'backoffice:entity_update_list' %}">Propostes pendents</a></li>
+          {% endif %}
           <li class="nav-item"><a class="nav-link" href="{% url 'geomap:map' %}">Mapa</a></li>
         </ul>
         <form method="post" action="{% url 'logout' %}" class="d-flex align-items-center gap-2">

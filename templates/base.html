@@ -16,6 +16,7 @@
         <ul class="navbar-nav me-auto">
           <li class="nav-item"><a class="nav-link" href="{% url 'backoffice:entity_list' %}">Entitats</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'entities:import_list' %}">Importacions</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'geomap:map' %}">Mapa</a></li>
         </ul>
         <form method="post" action="{% url 'logout' %}" class="d-flex align-items-center gap-2">
           {% csrf_token %}

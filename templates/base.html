@@ -12,7 +12,10 @@
   <a class="bo-skip-link" href="#main-content">Saltar al contenido principal</a>
   <nav class="navbar navbar-expand bg-white border-bottom mb-4" aria-label="Navegación principal">
     <div class="container">
-      <a class="navbar-brand fw-semibold" href="/">Arrels Fundació</a>
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-semibold" href="/">
+        <img src="{% static 'img/arrels-logo.png' %}" alt="Arrels Fundació" height="40">
+        <span class="text-secondary small fw-normal">Backoffice</span>
+      </a>
       {% if user.is_authenticated %}
         <ul class="navbar-nav me-auto">
           <li class="nav-item"><a class="nav-link" href="{% url 'backoffice:entity_list' %}">Entitats</a></li>

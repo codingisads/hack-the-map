@@ -2,6 +2,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from entities.models import Access, Entity, Service
+from entities.state import normalize_name
 from geomap import api
 
 BCN_BBOX = '2.05,41.30,2.25,41.47'
@@ -9,7 +10,7 @@ BCN_BBOX = '2.05,41.30,2.25,41.47'
 
 def make_entity(name, lat=41.38, lng=2.17, services=(), **fields):
     entity = Entity.objects.create(
-        name=name, normalized_name=name.lower(), latitude=lat, longitude=lng,
+        name=name, normalized_name=normalize_name(name), latitude=lat, longitude=lng,
         contact_person='Secret Person', contact_email='secret@example.org', **fields,
     )
     for category, access in services:
@@ -101,6 +102,13 @@ class EntityDetailApiTests(TestCase):
         self.assertEqual([s['category'] for s in data['services']], ['food'])
         self.assertEqual(data['services'][0]['schedule'], '9-14')
 
+    def test_access_labels_are_short(self):
+        entity = make_entity('A', services=[
+            ('food', Access.DIRECT), ('sleep', Access.REFERRAL), ('rest', Access.YES),
+        ])
+        labels = {s['category']: s['access_label'] for s in self.client.get(self.url(entity)).json()['services']}
+        self.assertEqual(labels, {'food': 'Accés directe', 'sleep': 'Cal derivació', 'rest': 'Disponible'})
+
     def test_does_not_expose_contact_data(self):
         entity = make_entity('A')
         content = self.client.get(self.url(entity)).content.decode()
@@ -117,3 +125,15 @@ class MapPageTests(TestCase):
         response = self.client.get(reverse('geomap:map'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'id="map"')
+
+    def test_map_page_has_logo_search_and_disabled_radius(self):
+        response = self.client.get(reverse('geomap:map'))
+        self.assertContains(response, 'img/arrels-logo.png')
+        self.assertContains(response, 'role="search"')
+        self.assertContains(response, 'id="locate-btn"')
+        # The radius slider starts disabled (no location chosen yet) and
+        # moves between the configured anchor points.
+        self.assertContains(response, 'id="radius-range"')
+        self.assertRegex(response.content.decode(), r'id="radius-range"[^>]*\bdisabled\b')
+        self.assertEqual(response.context['radius_values'], [250, 500, 1000, 1500, 2000])
+        self.assertContains(response, 'id="radius-stops-data"')

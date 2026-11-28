@@ -1,11 +1,13 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Accés{% endblock %}
 {% block content %}
 <div class="row justify-content-center">
   <div class="col-sm-8 col-md-5">
     <div class="card shadow-sm">
       <div class="card-body">
-        <h1 class="h4 mb-3">Accés al backoffice</h1>
+        <img src="{% static 'img/arrels-logo.png' %}" alt="Arrels Fundació" class="d-block mx-auto mb-3" height="72">
+        <h1 class="h4 mb-3 text-center">Accés al backoffice</h1>
         {% if form.errors %}
           <div class="alert alert-danger">Usuari o contrasenya incorrectes.</div>
         {% endif %}

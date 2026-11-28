@@ -43,7 +43,12 @@ Public map at `/map/` (Leaflet + OpenStreetMap tiles). It never loads every enti
 
 - `GET /map/api/entities/?bbox=west,south,east,north[&services=food,sleep][&limit=300]` returns only the active, located entities inside the visible area, as GeoJSON points (id, name, available services). `bbox` is required; responses are capped at 500 and flagged `truncated` when cut.
 - `GET /map/api/entities/<id>/` returns one entity's public card. It is fetched only when a marker is clicked.
+- `GET /map/api/entities/nearby/?lat=..&lng=..[&radius=metres][&services=..]` returns the entities around a point, sorted by distance: every one inside `radius` (100–10000 m), or the closest ones when no radius is given.
+- A location can be chosen by searching, with the "my location" button, or with "Tria un punt al mapa" (click on the map; the point can then be dragged). While a location is chosen the map only shows the resources inside the radius (slider with anchors: 250 m, 500 m, 1 km, 1.5 km, 2 km), and the location button turns red to clear it.
+- `GET /map/api/search/?q=..` matches entity names and geocodes the text as an address with [Nominatim](https://nominatim.org/) (cached, max 1 request/second). Optional env vars: `GEOCODER_USER_AGENT`, `GEOCODER_VIEWBOX`.
+- The "my location" button uses the browser's geolocation; the position is sent to the server rounded to ~100 m and exact distances are computed in the browser.
 - Contact person and e-mail are never exposed by the map API.
+- Accessibility: every marker is also listed in the sidebar, markers are keyboard-focusable, status changes are announced (`aria-live`), and colours keep a 4.5:1 contrast.
 
 ## Tests
 

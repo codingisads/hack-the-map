@@ -23,6 +23,10 @@ python -m venv .venv
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
+## User accounts
+
+Users can create a regular account from the sign-in page at `/accounts/register/`. New accounts can access the backoffice but do not have Django admin privileges. Use `createsuperuser` above for administrative access.
+
 ## Importing the Excel export
 
 Open the entity list at `/backoffice/`. Select an entity to edit its name, address, and service schedules. Upload the form export (.xlsx) at `/backoffice/imports/`; view import history at `/backoffice/imports/history/`. You can also import from the command line:
@@ -35,6 +39,7 @@ Open the entity list at `/backoffice/`. Select an entity to edit its name, addre
 - Rows are grouped into entities by normalised name (case, accents and punctuation ignored).
 - The newest submission becomes the entity's current state. Empty fields keep the previous value; older submissions are kept as history.
 - Every change is logged in the entity's timeline (`EntityEvent`).
+- Deleting an entity from the editor is logical: it is hidden from active views but its data and history remain stored.
 - Columns are mapped by position (`entities/excel/columns.py`). If the form layout changes, the import is rejected with the list of mismatching columns.
 
 ## Map

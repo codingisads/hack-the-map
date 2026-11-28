@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import transaction
@@ -8,7 +9,23 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from entities.models import Entity, EntityEvent
 
-from .forms import EntityForm, ServiceScheduleFormSet
+from .forms import EntityForm, RegistrationForm, ServiceScheduleFormSet
+
+
+def register(request):
+    if request.user.is_authenticated:
+        return redirect('backoffice:entity_list')
+
+    if request.method == 'POST':
+        form = RegistrationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return redirect('backoffice:entity_list')
+    else:
+        form = RegistrationForm()
+
+    return render(request, 'registration/register.html', {'form': form})
 
 
 @login_required
@@ -56,6 +73,12 @@ def entity_edit(request, pk):
         service.pk: (service.category, service.schedule)
         for service in entity.services.all()
     }
+
+    if request.method == 'POST' and request.POST.get('action') == 'delete':
+        with transaction.atomic():
+            entity.soft_delete(user=request.user)
+        messages.success(request, 'La entidad se ha eliminado del listado.')
+        return redirect('backoffice:entity_list')
 
     if request.method == 'POST':
         form = EntityForm(request.POST, instance=entity)

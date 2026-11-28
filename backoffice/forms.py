@@ -1,7 +1,40 @@
 from django import forms
+from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import UserCreationForm
 from django.forms import inlineformset_factory
 
 from entities.models import Entity, Service
+
+
+class RegistrationForm(UserCreationForm):
+    email = forms.EmailField(label='Correu electrònic', max_length=254)
+
+    class Meta(UserCreationForm.Meta):
+        model = get_user_model()
+        fields = ('username', 'email')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['username'].label = 'Usuario'
+        self.fields['username'].widget.attrs.update({
+            'class': 'form-control',
+            'autocomplete': 'username',
+            'autofocus': 'autofocus',
+        })
+        self.fields['email'].widget.attrs.update({
+            'class': 'form-control',
+            'autocomplete': 'email',
+        })
+        self.fields['password1'].label = 'Contraseña'
+        self.fields['password1'].widget.attrs.update({
+            'class': 'form-control',
+            'autocomplete': 'new-password',
+        })
+        self.fields['password2'].label = 'Repetir contraseña'
+        self.fields['password2'].widget.attrs.update({
+            'class': 'form-control',
+            'autocomplete': 'new-password',
+        })
 
 
 class EntityForm(forms.ModelForm):

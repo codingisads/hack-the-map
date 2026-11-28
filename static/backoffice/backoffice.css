@@ -457,6 +457,12 @@
   border-top: 1px solid #e2e8f0;
 }
 
+.bo-danger-zone {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+}
+
 @media (max-width: 560px) {
   .bo-search-controls {
     flex-wrap: wrap;
@@ -490,6 +496,7 @@
     display: grid;
     grid-template-columns: 1fr;
   }
+
 }
 
 @media (prefers-reduced-motion: reduce) {

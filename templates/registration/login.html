@@ -7,7 +7,7 @@
     <div class="card shadow-sm">
       <div class="card-body">
         <img src="{% static 'img/arrels-logo.png' %}" alt="Arrels Fundació" class="d-block mx-auto mb-3" height="72">
-        <h1 class="h4 mb-3 text-center">Accés al backoffice</h1>
+        <h1 class="h4 mb-3 text-center">Iniciar sessió</h1>
         {% if form.errors %}
           <div class="alert alert-danger">Usuari o contrasenya incorrectes.</div>
         {% endif %}
@@ -22,8 +22,11 @@
             <input class="form-control" type="password" name="password" id="id_password" required>
           </div>
           <input type="hidden" name="next" value="{{ next }}">
-          <button class="btn btn-primary w-100">Entrar</button>
+          <button class="btn btn-primary w-100" type="submit">Entrar</button>
         </form>
+        <p class="text-center text-secondary mt-3 mb-0">
+          No tens compte? <a href="{% url 'register' %}">Crear-ne un</a>
+        </p>
       </div>
     </div>
   </div>

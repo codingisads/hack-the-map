@@ -130,6 +130,7 @@ class BackofficeEntityViewsTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Dirección')
         self.assertContains(response, 'Horario')
+        self.assertContains(response, 'Eliminar entidad')
 
     def test_entity_list_hides_inactive_entities(self):
         self.client.force_login(self.user)
@@ -170,3 +171,64 @@ class BackofficeEntityViewsTests(TestCase):
         self.assertEqual(event.action, EntityEvent.Action.UPDATED)
         self.assertEqual(event.source, EntityEvent.Source.MANUAL)
         self.assertEqual(event.user, self.user)
+
+    def test_edit_soft_deletes_entity_and_records_event(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse('backoffice:entity_edit', args=[self.entity.pk]),
+            {'action': 'delete'},
+        )
+
+        self.assertRedirects(response, reverse('backoffice:entity_list'))
+        self.entity.refresh_from_db()
+        self.assertTrue(self.entity.is_deleted)
+        self.assertIsNotNone(self.entity.deleted_at)
+        self.assertFalse(Entity.objects.active().filter(pk=self.entity.pk).exists())
+        event = self.entity.events.get(action=EntityEvent.Action.DELETED)
+        self.assertEqual(event.source, EntityEvent.Source.MANUAL)
+        self.assertEqual(event.user, self.user)
+
+
+class RegistrationTests(TestCase):
+    def registration_data(self, **overrides):
+        data = {
+            'username': 'new-member',
+            'email': 'new-member@example.com',
+            'password1': 'Orange-Tree-42!Blue',
+            'password2': 'Orange-Tree-42!Blue',
+        }
+        data.update(overrides)
+        return data
+
+    def test_registration_creates_user_and_logs_them_in(self):
+        response = self.client.post(
+            reverse('register'), self.registration_data()
+        )
+
+        self.assertRedirects(response, reverse('backoffice:entity_list'))
+        user = get_user_model().objects.get(username='new-member')
+        self.assertEqual(user.email, 'new-member@example.com')
+        self.assertTrue(user.check_password('Orange-Tree-42!Blue'))
+        self.assertFalse(user.is_staff)
+        self.assertFalse(user.is_superuser)
+        self.assertEqual(
+            self.client.get(reverse('backoffice:entity_list')).status_code, 200
+        )
+
+    def test_registration_rejects_mismatched_passwords(self):
+        response = self.client.post(
+            reverse('register'),
+            self.registration_data(password2='Different-Password-42!'),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(
+            get_user_model().objects.filter(username='new-member').exists()
+        )
+        self.assertTrue(response.context['form']['password2'].errors)
+
+    def test_login_page_links_to_registration(self):
+        response = self.client.get(reverse('login'))
+
+        self.assertContains(response, reverse('register'))

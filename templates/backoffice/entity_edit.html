@@ -57,4 +57,15 @@
       <button class="btn btn-primary" type="submit">Guardar cambios</button>
     </footer>
   </form>
+
+  <div class="bo-danger-zone">
+    <form
+      method="post"
+      action="{% url 'backoffice:entity_edit' entity.pk %}"
+      onsubmit="return confirm('¿Quieres eliminar esta entidad?');"
+    >
+      {% csrf_token %}
+      <button class="btn btn-outline-danger" type="submit" name="action" value="delete">Eliminar entidad</button>
+    </form>
+  </div>
 {% endblock %}

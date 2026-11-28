@@ -7,10 +7,10 @@ venv/
 # Django
 # Local database: each developer creates their own with `manage.py migrate`.
 # Migrations (*/migrations/*.py) ARE versioned.
-db.sqlite3
-db.sqlite3-journal
-media/
-staticfiles/
+#db.sqlite3
+#db.sqlite3-journal
+#media/
+#staticfiles/
 
 # Environment
 .env

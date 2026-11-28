@@ -23,6 +23,16 @@ python -m venv .venv
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
+## Despliegue en Render
+
+Configura el comando de compilación del servicio para instalar dependencias y recopilar los archivos estáticos:
+
+```sh
+pip install -r requirements.txt && python manage.py collectstatic --no-input
+```
+
+Usa `gunicorn config.wsgi:application` como comando de inicio. WhiteNoise sirve los archivos recopilados en producción.
+
 ## User accounts
 
 Users can create a regular account from the sign-in page at `/accounts/register/`. New accounts can access the backoffice but do not have Django admin privileges. Use `createsuperuser` above for administrative access.

@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2933; }
+
+.layout { display: flex; height: 100vh; }
+.sidebar { width: 340px; flex-shrink: 0; overflow-y: auto; padding: 1rem 1.25rem; border-right: 1px solid #e4e7eb; background: #fff; }
+.map { flex: 1; }
+
+h1 { font-size: 1.25rem; margin: 0 0 1rem; }
+.filters { border: 0; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: .35rem .75rem; }
+.filters legend { font-weight: 600; margin-bottom: .5rem; }
+.filters label { font-size: .9rem; cursor: pointer; }
+
+.status { font-size: .85rem; color: #52606d; min-height: 1.2em; }
+.status.warning { color: #8d2b0b; }
+
+.detail { border-top: 1px solid #e4e7eb; padding-top: 1rem; }
+.detail h2 { font-size: 1.1rem; margin: 0 0 .25rem; }
+.detail .address { margin: 0 0 .75rem; color: #52606d; font-size: .9rem; white-space: pre-line; }
+.detail .service { margin-bottom: .9rem; }
+.detail .service h3 { font-size: .95rem; margin: 0 0 .25rem; display: flex; gap: .5rem; align-items: center; }
+.detail dl { margin: 0; font-size: .85rem; }
+.detail dt { font-weight: 600; margin-top: .3rem; }
+.detail dd { margin: 0; white-space: pre-line; }
+.badge { font-size: .7rem; font-weight: 500; padding: .1rem .4rem; border-radius: 999px; background: #e3f9e5; color: #0e5814; }
+.badge.referral { background: #fff3c4; color: #8d4b00; }
+
+@media (max-width: 720px) {
+  .layout { flex-direction: column-reverse; }
+  .sidebar { width: 100%; height: 45vh; border-right: 0; border-top: 1px solid #e4e7eb; }
+}

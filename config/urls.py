@@ -10,6 +10,7 @@ urlpatterns = [
     path('accounts/', include('django.contrib.auth.urls')),
     path('backoffice/', include('backoffice.urls')),
     path('backoffice/', include('entities.urls')),
+    path('map/', include('geomap.urls')),
 ]
 
 if settings.DEBUG:

@@ -1,0 +1,33 @@
+{% load static %}<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mapa de recursos · Hack the Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="{% static 'geomap/map.css' %}">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <h1>Mapa de recursos</h1>
+      <fieldset class="filters">
+        <legend>Serveis</legend>
+        {% for value, label in categories %}
+          <label><input type="checkbox" name="service" value="{{ value }}"> {{ label }}</label>
+        {% endfor %}
+      </fieldset>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <section id="detail" class="detail" hidden></section>
+    </aside>
+    <div id="map" class="map"
+         data-entities-url="{% url 'geomap:api_entity_list' %}"
+         data-detail-url="{% url 'geomap:api_entity_detail' 0 %}"></div>
+  </div>
+  {{ map_config|json_script:"map-config" }}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="{% static 'geomap/map.js' %}"></script>
+</body>
+</html>

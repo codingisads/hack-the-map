@@ -5,20 +5,20 @@ __pycache__/
 venv/
 
 # Django
-db.sqlite3
-db.sqlite3-journal
-media/
-staticfiles/
-
-# Environment
-.env
-
-# Data files (imported via the web, not versioned)
-*.xlsx
-*.xls
-
-# Editors / OS
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
+#db.sqlite3
+#db.sqlite3-journal
+#media/
+#staticfiles/
+#
+## Environment
+#.env
+#
+## Data files (imported via the web, not versioned)
+#*.xlsx
+#*.xls
+#
+## Editors / OS
+#.vscode/
+#.idea/
+#.DS_Store
+#Thumbs.db

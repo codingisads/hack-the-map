@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Actualització rebuda{% endblock %}
+
+{% block content %}
+  <section class="bo-empty-state public-update-confirmation" aria-labelledby="submitted-title">
+    <h1 id="submitted-title">Hem rebut l'actualització</h1>
+    <p>La informació queda pendent de validació per l'equip d'Arrels Fundació. Les dades actuals de la guia no canviaran fins que s'aprovi la proposta.</p>
+    <a class="btn btn-primary" href="{% url 'public_update' %}">Torna al formulari</a>
+  </section>
+{% endblock %}

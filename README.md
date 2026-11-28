@@ -42,6 +42,12 @@ Open the entity list at `/backoffice/`. Select an entity to edit its name, addre
 - Deleting an entity from the editor is logical: it is hidden from active views but its data and history remain stored.
 - Columns are mapped by position (`entities/excel/columns.py`). If the form layout changes, the import is rejected with the list of mismatching columns.
 
+## Public entity updates
+
+Entities can propose updates at `/actualitzar/`. The public form is prefilled after an entity is selected and includes its location and service data. Existing contact details are not shown; they can be changed only after the submitter explicitly enables that section. Submissions are stored as pending proposals and do not modify the published entity.
+
+Staff users review proposals at `/backoffice/actualizaciones/` and can approve or reject them. Approval applies the proposed changes, records an `EntityEvent` linked to the request, and keeps accepted and rejected proposals in the history at `/backoffice/actualizaciones/historial/`. Approval is blocked if a proposed field changed after submission, preventing newer data from being silently overwritten.
+
 ## Map
 
 Public map at `/map/` (Leaflet + OpenStreetMap tiles). It never loads every entity at once:

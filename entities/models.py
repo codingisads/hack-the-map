@@ -65,10 +65,17 @@ class EntityQuerySet(models.QuerySet):
 
 
 class Entity(models.Model):
+    class Program(models.TextChoices):
+        NONE = '', 'Cap'
+        SIS = 'sis', "Servei d'Inserció Social (SIS)"
+        SAIER = 'saier', "Servei d'Atenció a Immigrants, Emigrants i Refugiats (SAIER)"
+        CUESB = 'cuesb', "Centre d'Urgències i Emergències Socials de Barcelona (CUESB)"
+
     name = models.CharField(max_length=255)
     # Lowercase, accent/punctuation-free name used to group submissions.
     normalized_name = models.CharField(max_length=255, db_index=True)
     short_name = models.CharField(max_length=255, blank=True)
+    program = models.CharField(max_length=10, choices=Program.choices, blank=True)
 
     address = models.CharField(max_length=255, blank=True)
     how_to_get_there = models.TextField(blank=True)
@@ -204,6 +211,42 @@ class Submission(models.Model):
         return f'{self.entity_name_raw} · {self.submitted_at:%Y-%m-%d}'
 
 
+class EntityUpdateRequest(models.Model):
+    """Publicly submitted changes awaiting an administrator's review."""
+
+    class Status(models.TextChoices):
+        PENDING = 'pending', 'Pendent'
+        APPROVED = 'approved', 'Aprovada'
+        REJECTED = 'rejected', 'Rebutjada'
+
+    entity = models.ForeignKey(
+        Entity, on_delete=models.PROTECT, related_name='update_requests'
+    )
+    submitter_name = models.CharField(max_length=255)
+    submitter_email = models.EmailField(blank=True)
+    original_data = models.JSONField(default=dict)
+    proposed_data = models.JSONField(default=dict)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    submitted_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='reviewed_entity_updates',
+    )
+    review_note = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ['-submitted_at', '-id']
+        verbose_name = 'proposta d’actualització'
+        verbose_name_plural = 'propostes d’actualització'
+
+    def __str__(self):
+        return f'{self.entity} · {self.get_status_display()} · {self.submitted_at:%Y-%m-%d}'
+
+
 class EntityEvent(models.Model):
     """Timeline entry: imports and manual edits on an entity."""
 
@@ -218,6 +261,7 @@ class EntityEvent(models.Model):
     class Source(models.TextChoices):
         IMPORT = 'import', 'Importació Excel'
         MANUAL = 'manual', 'Edició manual'
+        PUBLIC = 'public', 'Formulari públic'
 
     entity = models.ForeignKey(Entity, on_delete=models.CASCADE, related_name='events')
     action = models.CharField(max_length=12, choices=Action.choices)
@@ -228,6 +272,13 @@ class EntityEvent(models.Model):
     )
     submission = models.ForeignKey(
         Submission, null=True, blank=True, on_delete=models.SET_NULL, related_name='events'
+    )
+    update_request = models.ForeignKey(
+        EntityUpdateRequest,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='events',
     )
     # [{"field": "services.food.schedule", "old": ..., "new": ...}]
     changes = models.JSONField(default=list, blank=True)

@@ -5,9 +5,11 @@ from django.urls import include, path
 from django.views.generic import RedirectView
 
 from backoffice.views import register
+from entities.views import public_update
 
 urlpatterns = [
     path('', RedirectView.as_view(pattern_name='backoffice:entity_list', permanent=False)),
+    path('actualitzar/', public_update, name='public_update'),
     path('admin/', admin.site.urls),
     path('accounts/register/', register, name='register'),
     path('accounts/', include('django.contrib.auth.urls')),

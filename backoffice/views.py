@@ -110,6 +110,7 @@ def entity_edit(request, pk):
     entity = get_object_or_404(Entity.objects.active(), pk=pk)
     old_name = entity.name
     old_address = entity.address
+    old_in_printed_guide = entity.in_printed_guide
     old_schedules = {
         service.pk: (service.category, service.schedule)
         for service in entity.services.all()
@@ -131,6 +132,7 @@ def entity_edit(request, pk):
             for field, old_value, new_value in (
                 ('name', old_name, form.cleaned_data['name']),
                 ('address', old_address, form.cleaned_data['address']),
+                ('in_printed_guide', old_in_printed_guide, form.cleaned_data['in_printed_guide']),
             ):
                 if old_value != new_value:
                     changes.append({'field': field, 'old': old_value, 'new': new_value})

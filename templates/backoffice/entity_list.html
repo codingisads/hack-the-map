@@ -78,6 +78,7 @@
                     Ciudad{% if sort == 'city' %}<span class="bo-sort-indicator" aria-hidden="true">{% if direction == 'asc' %}↑{% else %}↓{% endif %}</span>{% endif %}
                   </a>
                 </th>
+                <th scope="col" class="text-center">Guía impresa</th>
                 <th scope="col" class="bo-actions-heading">Editar</th>
               </tr>
             </thead>
@@ -87,6 +88,15 @@
                   <td><span class="bo-entity-name">{{ entity.name|default:"Entidad" }}</span></td>
                   <td>{{ entity.address|default:"—" }}</td>
                   <td>{{ entity.city|default:"—" }}</td>
+                  <td class="text-center">
+                    <input
+                      type="checkbox"
+                      class="form-check-input mt-0"
+                      aria-label="Incluida en la guía impresa: {{ entity.name|default:'Entidad' }}"
+                      {% if entity.in_printed_guide %}checked{% endif %}
+                      disabled
+                    >
+                  </td>
                   <td class="bo-actions-cell">
                     <a
                       class="bo-edit-link"

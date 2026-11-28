@@ -244,6 +244,32 @@ class BackofficeEntityViewsTests(TestCase):
         self.assertEqual(event.source, EntityEvent.Source.MANUAL)
         self.assertEqual(event.user, self.user)
 
+    def test_edit_marks_entity_for_printed_guide_and_records_change(self):
+        self.client.force_login(self.user)
+
+        self.client.post(
+            reverse('backoffice:entity_edit', args=[self.entity.pk]),
+            {
+                'name': self.entity.name,
+                'address': self.entity.address,
+                'in_printed_guide': 'on',
+                'services-TOTAL_FORMS': '1',
+                'services-INITIAL_FORMS': '1',
+                'services-MIN_NUM_FORMS': '0',
+                'services-MAX_NUM_FORMS': '1000',
+                'services-0-id': str(self.service.pk),
+                'services-0-entity': str(self.entity.pk),
+                'services-0-schedule': self.service.schedule,
+            },
+        )
+
+        self.entity.refresh_from_db()
+        self.assertTrue(self.entity.in_printed_guide)
+        self.assertIn(
+            {'field': 'in_printed_guide', 'old': False, 'new': True},
+            self.entity.events.get().changes,
+        )
+
     def test_edit_soft_deletes_entity_and_records_event(self):
         self.client.force_login(self.user)
 

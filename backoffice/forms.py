@@ -46,6 +46,7 @@ class EntityForm(forms.ModelForm):
             'short_name',
             'program',
             'address',
+            'in_printed_guide',
             'how_to_get_there',
             'city',
             'postal_code',
@@ -70,6 +71,10 @@ class EntityForm(forms.ModelForm):
             'contact_person': 'Persona de contacto',
             'contact_email': 'Correo electrónico',
             'other_addresses': 'Otras direcciones',
+            'in_printed_guide': 'Sale en la guía impresa',
+        }
+        help_texts = {
+            'in_printed_guide': 'El póster impreso no cabe con todas las entidades: solo incluye las marcadas.',
         }
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control'}),
@@ -85,6 +90,7 @@ class EntityForm(forms.ModelForm):
             'contact_person': forms.TextInput(attrs={'class': 'form-control'}),
             'contact_email': forms.EmailInput(attrs={'class': 'form-control'}),
             'other_addresses': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'in_printed_guide': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
 
 

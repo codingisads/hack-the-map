@@ -44,7 +44,7 @@ SERVICE_FIELD_LABELS = {
     'women_schedule': 'Horario del servicio específico para mujeres',
     'pets': '¿Se puede acceder con animales de compañía?',
     'pets_schedule': 'Horario de acceso con animales',
-    'observations': 'Observacions',
+    'observations': 'Observaciones',
 }
 
 SERVICE_DETAIL_LABELS = {
@@ -53,7 +53,7 @@ SERVICE_DETAIL_LABELS = {
     'food_type': '¿Qué tipo de comida?',
     'take_away': '¿La comida es para llevar?',
     'service_types': '¿Qué tipo de servicios ofrecéis?',
-    'description': 'Descripció',
+    'description': 'Descripción',
     'requirements': 'Requisitos de acceso',
     'consumption_room': '¿Hay una sala de consumo supervisado?',
     'health_card_required': '¿Es necesaria la tarjeta sanitaria?',
@@ -144,7 +144,7 @@ class PublicEntityUpdateForm(forms.Form):
                         'indicada anteriormente, escríbela aquí'
                     )
                 if field_name == 'contact_person':
-                    field.help_text = "Si n'hi ha"
+                    field.help_text = 'Si la hay'
             if field_name != 'program':
                 field.widget.attrs['class'] = 'form-control'
             self.fields[field_name] = field

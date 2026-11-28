@@ -1,0 +1,75 @@
+{% extends "geomap/print_base.html" %}
+{% load static %}
+{% block title %}Mapa práctico de recursos ({{ page.label }}){% endblock %}
+{% block body_class %}poster{% endblock %}
+
+{% block content %}
+<div id="poster-fit" class="poster-fit no-print" data-marked="{{ marked_count }}" role="status" aria-live="polite">
+  {% if not marked_count %}
+    Todavía no hay ninguna entidad marcada para la guía impresa. Márcalas en el
+    <a href="{% url 'backoffice:entity_list' %}">backoffice</a> («Sale en la guía impresa»).
+  {% endif %}
+</div>
+
+{# ---------------------------------------------------------- front: the map #}
+<section class="sheet sheet--front" aria-label="Anverso: mapa">
+  <header class="sheet__header">
+    <img src="{% static 'img/arrels-logo.png' %}" alt="Arrels Fundació" class="sheet__logo">
+    <div class="sheet__titles">
+      <h1>Mapa práctico de recursos · Barcelona</h1>
+      <p>Busca el número en el reverso: encontrarás la dirección, cómo llegar y los horarios.</p>
+    </div>
+    <ul class="legend" aria-label="Leyenda">
+      {% for value, label in categories %}
+        <li><span class="svc-icon"><svg class="icon" aria-hidden="true"><use href="#icon-{{ value }}"></use></svg></span>{{ label }}</li>
+      {% endfor %}
+    </ul>
+  </header>
+  <div class="sheet__map-area">
+    <div id="poster-map" class="poster-map" aria-label="Mapa de Barcelona con los recursos numerados"></div>
+  </div>
+</section>
+
+{# ---------------------------------------------------------- back: by need #}
+<section class="sheet sheet--back" aria-label="Reverso: recursos por necesidad">
+  <div class="guide">
+    <aside class="note">
+      <h2 class="note__title">Ten en cuenta…</h2>
+      <ul class="note__tips">
+        <li>Antes de acceder a los servicios, normalmente tendrás que hablar con una persona responsable del centro.</li>
+        <li>A veces hay que pedir cita previa.</li>
+        <li>Puede haber lista de espera o que te recomienden ir a otro centro.</li>
+        <li>Los horarios pueden cambiar. Mapa actualizado en {{ map_url }} ({{ generated_at|date:"d/m/Y" }}).</li>
+      </ul>
+      <ul class="note__legend">
+        <li><span class="flag"><svg class="icon" aria-hidden="true"><use href="#icon-women"></use></svg></span> Servicio para mujeres</li>
+        <li><span class="flag"><svg class="icon" aria-hidden="true"><use href="#icon-dog"></use></svg></span> Puedes ir con tu perro</li>
+        <li><span class="referral">▲</span> Tiene que enviarte un servicio social</li>
+      </ul>
+    </aside>
+
+    {% for section in sections %}
+      <h2 class="section-title">
+        <span>{{ section.title }}</span>
+        <svg class="icon" aria-hidden="true"><use href="#icon-{{ section.category }}"></use></svg>
+      </h2>
+      {% for entry in section.entries %}
+        {% with card=entry.card service=entry.service %}
+          <article class="entry">
+            <p class="entry__name"><span class="pin">{{ card.number }}</span><strong>{{ card.name }}</strong>{% if service.needs_referral %} <span class="referral" title="Hace falta derivación">▲</span>{% endif %}</p>
+            {% if card.address %}<p class="entry__addr">{{ card.address }}{% if card.outside_map %} (fuera del mapa){% endif %}</p>{% endif %}
+            {% if card.how_to_get_there %}<p class="entry__metro"><span class="metro">M</span>{{ card.how_to_get_there|truncatechars:60 }}</p>{% endif %}
+            {% if service.schedule_short %}<p class="entry__schedule">{{ service.schedule_short }}</p>{% endif %}
+            {% if service.women or service.dog %}
+              <p class="entry__flags">
+                {% if service.women %}<span class="flag" title="Servicio para mujeres"><svg class="icon" aria-hidden="true"><use href="#icon-women"></use></svg><span class="visually-hidden">Servicio para mujeres</span></span>{% endif %}
+                {% if service.dog %}<span class="flag" title="Puedes ir con tu perro"><svg class="icon" aria-hidden="true"><use href="#icon-dog"></use></svg><span class="visually-hidden">Puedes ir con tu perro</span></span>{% endif %}
+              </p>
+            {% endif %}
+          </article>
+        {% endwith %}
+      {% endfor %}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

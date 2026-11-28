@@ -73,6 +73,23 @@
         <button type="button" id="clear-filters" class="link-btn" hidden>Quitar filtros</button>
       </fieldset>
 
+      <section class="print-tools" aria-labelledby="print-title">
+        <h2 id="print-title" class="print-tools__title">Imprimir</h2>
+        <div class="print-tools__buttons">
+          <button type="button" id="print-selection-btn" class="tool-btn tool-btn--flat"
+                  aria-describedby="print-selection-hint">
+            <svg class="icon" aria-hidden="true"><use href="#icon-print"></use></svg>
+            <span>Descargar la selección (PDF)</span>
+          </button>
+          <a href="{% url 'geomap:print_poster' %}" target="_blank" rel="noopener" class="tool-btn tool-btn--flat">
+            <svg class="icon" aria-hidden="true"><use href="#icon-poster"></use></svg>
+            <span>Mapa completo (póster)</span>
+            <span class="visually-hidden">(se abre en una pestaña nueva)</span>
+          </a>
+        </div>
+        <p id="print-selection-hint" class="hint">La selección incluye el punto y el radio elegidos (o la zona visible) con los filtros activos: mapa numerado, direcciones, cómo llegar y horarios.</p>
+      </section>
+
       <section id="search-results" class="panel" hidden aria-labelledby="search-results-title">
         <div class="panel__header">
           <h2 id="search-results-title">Resultados de la búsqueda</h2>
@@ -101,6 +118,7 @@
          data-entities-url="{% url 'geomap:api_entity_list' %}"
          data-nearby-url="{% url 'geomap:api_entity_nearby' %}"
          data-search-url="{% url 'geomap:api_search' %}"
+         data-print-url="{% url 'geomap:print_selection' %}"
          data-detail-url="{% url 'geomap:api_entity_detail' 0 %}"></div>
   </div>
 

@@ -11,8 +11,9 @@ class ServiceInline(admin.TabularInline):
 
 @admin.register(Entity)
 class EntityAdmin(admin.ModelAdmin):
-    list_display = ['name', 'city', 'postal_code', 'has_location', 'last_submission_at', 'is_deleted']
-    list_filter = ['is_deleted', 'services__category']
+    list_display = ['name', 'city', 'postal_code', 'has_location', 'in_printed_guide', 'last_submission_at', 'is_deleted']
+    list_editable = ['in_printed_guide']  # quick marking for the printed poster
+    list_filter = ['in_printed_guide', 'is_deleted', 'services__category']
     search_fields = ['name', 'normalized_name', 'address']
     readonly_fields = ['normalized_name', 'last_submission_at', 'created_at', 'updated_at']
     inlines = [ServiceInline]

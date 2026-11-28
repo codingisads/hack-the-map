@@ -1,0 +1,33 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Imprimir{% endblock %} · Arrels Fundació</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="{% static 'geomap/print.css' %}">
+  {# Same page size for every printable (set in geomap/views.py: PRINT_PAGE) #}
+  <style>
+    @page { size: {{ page.width }}mm {{ page.height }}mm; margin: 0; }
+    :root { --page-w: {{ page.width }}mm; --page-h: {{ page.height }}mm; }
+  </style>
+  {% block page_style %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% include "geomap/icons.svg" %}
+
+  <div class="toolbar no-print">
+    <a href="{% url 'geomap:map' %}" class="toolbar__back">&larr; Volver al mapa</a>
+    <span id="print-status" class="toolbar__status" role="status" aria-live="polite">Cargando el mapa…</span>
+    <button type="button" id="print-btn" class="toolbar__print" disabled>Imprimir o guardar en PDF</button>
+  </div>
+
+  {% block content %}{% endblock %}
+
+  {{ print_config|json_script:"print-config" }}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="{% static 'geomap/print.js' %}"></script>
+</body>
+</html>

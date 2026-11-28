@@ -1,0 +1,42 @@
+{% extends "geomap/print_base.html" %}
+{% load static %}
+{% block title %}{{ title }}{% endblock %}
+{# Size comes from print_base; this sheet flows over several pages, so it needs page margins. #}
+{% block page_style %}<style>@page { margin: 12mm; }</style>{% endblock %}
+{% block body_class %}selection{% endblock %}
+
+{% block content %}
+<main class="doc">
+  <header class="doc__header">
+    <img src="{% static 'img/arrels-logo.png' %}" alt="Arrels Fundació" class="doc__logo">
+    <div>
+      <h1 class="doc__title">{{ title }}</h1>
+      <p class="doc__meta">
+        {{ services_label }} · {{ cards|length }} recurso{% if cards|length != 1 %}s{% endif %}{% if truncated %} (los {{ cards|length }} más cercanos de {{ total }}){% endif %}
+        · {{ generated_at|date:"d/m/Y" }}
+      </p>
+    </div>
+  </header>
+
+  <div id="print-map" class="doc__map" aria-label="Mapa de los recursos numerados"></div>
+  <p class="doc__legend">
+    {% if has_point %}<span class="legend-point"></span> Estás aquí / punto elegido ·{% endif %}
+    Busca el número del mapa en la lista de abajo ·
+    <span class="flag"><svg class="icon" aria-hidden="true"><use href="#icon-women"></use></svg></span> Servicio para mujeres ·
+    <span class="flag"><svg class="icon" aria-hidden="true"><use href="#icon-dog"></use></svg></span> Puedes ir con tu perro ·
+    <span class="referral">▲</span> Tiene que enviarte un servicio social
+  </p>
+
+  {% if cards %}
+    <div class="cards">
+      {% for card in cards %}{% include "geomap/_print_card.html" %}{% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">No hay recursos en esta selección.</p>
+  {% endif %}
+
+  <footer class="doc__footer">
+    Información recogida por Arrels Fundació. Los horarios pueden cambiar: si puedes, llama antes de ir.
+  </footer>
+</main>
+{% endblock %}

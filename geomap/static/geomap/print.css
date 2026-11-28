@@ -1,0 +1,196 @@
+/* Printable pages: selection sheet and poster (page size: PRINT_PAGE in views.py). */
+@font-face {
+  font-family: "Stag Sans";
+  src: url("../fonts/StagSansRegular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Stag Sans";
+  src: url("../fonts/StagSansSemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Stag Sans";
+  src: url("../fonts/StagSansBold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Tw Cen MT";
+  src: url("../fonts/TwCenMT.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  --text: #3e342c;
+  --muted: #74675d;
+  --border: #e3d7c8;
+  --accent: #8a2003;
+  --accent-dark: #681803;
+  --accent-soft: #f7ebe6;
+  --paper: #fffdf9;
+  --grey: #74675d;
+  --font-sans: "Stag Sans", "Tw Cen MT", Arial, sans-serif;
+  --font-display: "Stag", "Stag Sans", Georgia, serif;
+  --font-long: "Tw Cen MT", "Stag Sans", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html, body { margin: 0; }
+body { font-family: var(--font-sans); color: var(--text); background: #e9dfd0; }
+h1, h2, h3, h4, p { margin: 0; }
+h1, h2, h3, h4 { font-family: var(--font-display); }
+p { font-family: var(--font-long); }
+
+.icon { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.muted { color: var(--muted); }
+
+/* Shared pieces */
+.svc-icon {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--accent); color: #fff;
+}
+.svc-icon .icon { width: .95em; height: .95em; }
+.pin {   /* number, like the guide's map pin */
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  min-width: 1.75em; height: 1.75em; padding: 0 .25em; border-radius: 50%;
+  background: #fff; color: var(--text); border: .22em solid var(--accent); font-weight: 800; font-size: .95em;
+}
+.metro {   /* diamond with an upright "M", like the guide */
+  position: relative; isolation: isolate; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center; width: 1.7em; height: 1.7em; margin-right: .4em;
+  color: #fff; font-weight: 800; font-size: .85em;
+}
+.metro::before {
+  content: ''; position: absolute; inset: .22em; z-index: -1;
+  background: var(--accent); border-radius: .15em; transform: rotate(45deg);
+}
+.flag {
+  display: inline-flex; align-items: center; justify-content: center; width: 1.45em; height: 1.45em;
+  background: #d9c08a; color: #fff; border-radius: .2em; vertical-align: middle;
+}
+.flag .icon { width: 1em; height: 1em; }
+.referral { color: var(--accent); font-weight: 700; white-space: nowrap; }
+
+/* ---------------------------------------------------------------- toolbar */
+.toolbar {
+  position: sticky; top: 0; z-index: 2000; display: flex; align-items: center; gap: 1rem;
+  padding: .6rem 1rem; background: var(--paper); border-bottom: 1px solid var(--border);
+}
+.toolbar__back { color: var(--accent); }
+.toolbar__status { flex: 1; color: var(--muted); font-size: .9rem; }
+.toolbar__print {
+  min-height: 2.6rem; padding: .4rem 1rem; border: 0; border-radius: .5rem;
+  background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer;
+}
+.toolbar__print:hover { background: var(--accent-dark); }
+.toolbar__print:disabled { opacity: .5; cursor: wait; }
+.toolbar__print:focus-visible, .toolbar__back:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.poster-fit { max-width: var(--page-w); margin: 1rem auto 0; padding: .7rem 1rem; border-radius: .5rem; font-size: .95rem; }
+.poster-fit:empty { display: none; }
+.poster-fit.is-ok { background: #e3f9e5; color: #0e5814; }
+.poster-fit.is-over, .poster-fit:not(.is-ok) { background: #fff3c4; color: #7a3e00; }
+
+/* -------------------------------------------------------------- the map */
+.leaflet-container { background: #fff; font-family: inherit; }
+.leaflet-tile-pane { filter: grayscale(1) brightness(1.08) contrast(.9); }  /* grey base map */
+.leaflet-control-attribution { font-size: 8px !important; }
+
+.pm { background: none; border: 0; }
+.pm__box {
+  position: absolute; transform: translate(-50%, -50%);  /* overridden inline with the layout offset */
+  display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; font-size: 11px; line-height: 1;
+}
+.pm__num {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 19px; height: 19px; padding: 0 2px;
+  border-radius: 50%; background: #fff; color: var(--text); border: 3px solid var(--accent); font-weight: 800;
+  box-shadow: 0 0 0 1.5px #fff;
+}
+.pm__svc {
+  display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%;
+  background: var(--accent); color: #fff; box-shadow: 0 0 0 1.5px #fff;
+}
+.pm__svc .icon { width: 9px; height: 9px; }
+.point-label { background: none; border: 0; }
+.point-label span {
+  position: absolute; transform: translate(-50%, -50%); width: 16px; height: 16px; border-radius: 50%;
+  background: var(--accent); border: 3px solid #fff; box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* -------------------------------------------------- entries (both pages) */
+.entry__name { display: flex; align-items: center; gap: .4em; font-size: 1.08em; line-height: 1.15; }
+.entry__name strong { font-weight: 800; }
+.entry__addr { margin-top: .15em; }
+.entry__metro { display: flex; align-items: center; margin-top: .15em; color: var(--grey); }
+.entry__schedule { margin-top: .2em; font-style: italic; }
+.entry__flags { display: flex; gap: .3em; margin-top: .25em; }
+
+/* ------------------------------------------------------ selection sheet */
+/* Landscape page (size in print_base): map across the top, cards in columns below. */
+.selection .doc {
+  width: var(--page-w); min-height: var(--page-h); margin: 1rem auto; padding: 12mm;
+  background: var(--paper); font-size: 9.5pt; line-height: 1.35;
+}
+.doc__header { display: flex; align-items: center; gap: 5mm; margin-bottom: 4mm; padding-bottom: 3mm; border-bottom: 3px solid var(--accent); }
+.doc__logo { height: 16mm; width: auto; }
+.doc__title { font-size: 16pt; color: var(--accent); }
+.doc__meta { color: var(--muted); margin-top: 1mm; }
+.doc__map { width: 100%; height: 165mm; border: 1px solid var(--border); }
+.doc__legend { font-size: 8.5pt; color: var(--muted); margin: 2mm 0 5mm; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.legend-point { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--accent); }
+.cards { column-count: 5; column-gap: 7mm; }
+.card { break-inside: avoid; padding: 0 0 3mm; margin: 0 0 3mm; border-bottom: 1px solid var(--border); }
+.card__distance { margin-left: auto; color: var(--accent); font-weight: 700; font-size: .9em; white-space: nowrap; }
+.svc { margin-top: 1.8mm; }
+.svc__title { display: flex; align-items: center; flex-wrap: wrap; gap: 1.5mm; }
+.svc .entry__schedule { margin-top: .5mm; padding-left: calc(1.6em + 1.5mm); }
+.doc__footer { margin-top: 3mm; font-size: 8pt; color: var(--muted); }
+
+/* ------------------------------------------------------------- poster */
+/* --page-w / --page-h come from print_base (PRINT_PAGE in views.py). */
+.poster { --pad: 9mm; }
+.sheet {
+  position: relative; width: var(--page-w); height: var(--page-h); margin: 1rem auto; padding: var(--pad);
+  background: var(--paper); overflow: hidden; display: flex; flex-direction: column;
+  page-break-after: always; break-after: page;
+}
+.sheet__header { display: flex; align-items: center; gap: 6mm; padding-bottom: 3mm; border-bottom: 3px solid var(--accent); }
+.sheet__logo { height: 18mm; width: auto; }
+.sheet__titles h1 { font-size: 22pt; color: var(--accent); }
+.sheet__titles p { font-size: 10pt; color: var(--muted); max-width: 120mm; }
+.legend { list-style: none; margin: 0 0 0 auto; padding: 0; display: grid; grid-template-columns: repeat(5, auto); gap: 1.5mm 5mm; font-size: 9.5pt; }
+.legend li { display: flex; align-items: center; gap: 1.5mm; white-space: nowrap; }
+.sheet__map-area { flex: 1; min-height: 0; margin-top: 3mm; }
+.poster-map { width: 100%; height: 100%; border: 1px solid var(--border); }
+
+/* Back: sections by need, in columns; flows onto another page if needed. */
+.sheet--back { height: auto; min-height: var(--page-h); overflow: visible; display: block; }
+.guide { column-count: 6; column-gap: 5mm; column-fill: balance; font-size: 6.8pt; line-height: 1.25; }
+.note { break-inside: avoid; margin-bottom: 3mm; }
+.note__title { background: var(--accent); color: #fff; font-size: 13pt; padding: 1.5mm 2.5mm; }
+.note__tips { list-style: none; margin: 0; padding: 2mm 2.5mm; background: var(--grey); color: #fff; }
+.note__tips li + li { margin-top: 1mm; }
+.note__legend { list-style: none; margin: 0; padding: 2mm 2.5mm; background: var(--accent); color: #fff; font-weight: 700; }
+.note__legend li { display: flex; align-items: center; gap: 1.5mm; }
+.note__legend li + li { margin-top: 1mm; }
+.note__legend .referral { color: #fff; }
+.section-title {
+  break-after: avoid; display: flex; align-items: center; justify-content: space-between; gap: 2mm;
+  margin: 3mm 0 2mm; padding: 1.2mm 2.5mm; background: var(--accent); color: #fff;
+  font-size: 10.5pt; font-style: italic; font-weight: 800;
+}
+.section-title .icon { width: 1.4em; height: 1.4em; }
+.entry { break-inside: avoid; margin-bottom: 2.2mm; }
+
+/* ------------------------------------------------------------- print */
+@media print {
+  body { background: #fff; }
+  .no-print { display: none !important; }
+  .selection .doc { width: auto; min-height: 0; margin: 0; padding: 0; }
+  .sheet { margin: 0; }
+  .sheet:last-child { page-break-after: auto; break-after: auto; }
+}

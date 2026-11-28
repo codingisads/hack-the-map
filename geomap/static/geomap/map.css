@@ -142,6 +142,13 @@ body { overflow: hidden; }  /* the layout fills the viewport; only the sidebar s
 .tool-btn[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
 .map.is-picking, .map.is-picking .leaflet-interactive { cursor: crosshair; }
 
+/* Print section */
+.print-tools { border-top: 1px solid var(--border); padding-top: .75rem; margin-top: .75rem; }
+.print-tools__title { font-size: 1rem; margin-bottom: .5rem; }
+.print-tools__buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.tool-btn--flat { box-shadow: none; text-decoration: none; font-size: .9rem; }
+.print-tools .hint { margin: .4rem 0 0; }
+
 .link-btn {
   background: none; border: 0; padding: .25rem 0; margin-top: .5rem;
   color: var(--primary); font: inherit; text-decoration: underline; cursor: pointer;

@@ -804,6 +804,27 @@
     }
   });
 
+  // ------------------------------------------------------------ print
+  // Opens a printable sheet of the current selection: the chosen point and
+  // radius (or the visible area) with the active filters.
+  $('print-selection-btn').addEventListener('click', () => {
+    const params = new URLSearchParams();
+    if (point) {
+      // The user's own position stays rounded (~100 m), like everywhere else.
+      const decimals = point.kind === 'geo' ? 3 : 5;
+      params.set('lat', point.lat.toFixed(decimals));
+      params.set('lng', point.lng.toFixed(decimals));
+      params.set('radius', String(currentRadius()));
+      params.set('label', point.kind === 'geo' ? 'tu ubicación' : point.kind === 'pick' ? 'el punto elegido' : point.label);
+    } else {
+      const view = map.getBounds();
+      params.set('bbox', [view.getWest(), view.getSouth(), view.getEast(), view.getNorth()].map((n) => n.toFixed(5)).join(','));
+    }
+    const services = selectedServices();
+    if (services.length) params.set('services', services.join(','));
+    window.open(`${mapEl.dataset.printUrl}?${params}`, '_blank', 'noopener');
+  });
+
   // ------------------------------------------------------------ start
   map.on('moveend', scheduleLoad);
   loadVisible();

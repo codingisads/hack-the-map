@@ -1,0 +1,18 @@
+{# Same minimal data as the poster entries: name, address, how to get there, and per service its schedule. #}
+<article class="card">
+  <p class="entry__name card__name"><span class="pin">{{ card.number }}</span><strong>{{ card.name }}</strong>{% if card.distance %} <span class="card__distance">a {{ card.distance }}</span>{% endif %}</p>
+  {% if card.address %}<p class="entry__addr">{{ card.address }}</p>{% endif %}
+  {% if card.how_to_get_there %}<p class="entry__metro"><span class="metro">M</span>{{ card.how_to_get_there|truncatechars:60 }}</p>{% endif %}
+  {% for service in card.services %}
+    <div class="svc">
+      <p class="svc__title">
+        <span class="svc-icon"><svg class="icon" aria-hidden="true"><use href="#icon-{{ service.category }}"></use></svg></span>
+        <strong>{{ service.label }}</strong>
+        {% if service.needs_referral %}<span class="referral" title="Hace falta derivación">▲</span>{% endif %}
+        {% if service.women %}<span class="flag" title="Servicio para mujeres"><svg class="icon" aria-hidden="true"><use href="#icon-women"></use></svg><span class="visually-hidden">Servicio para mujeres</span></span>{% endif %}
+        {% if service.dog %}<span class="flag" title="Puedes ir con tu perro"><svg class="icon" aria-hidden="true"><use href="#icon-dog"></use></svg><span class="visually-hidden">Puedes ir con tu perro</span></span>{% endif %}
+      </p>
+      {% if service.schedule_short %}<p class="entry__schedule">{{ service.schedule_short }}</p>{% endif %}
+    </div>
+  {% endfor %}
+</article>

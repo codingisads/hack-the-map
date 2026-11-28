@@ -95,6 +95,9 @@ class Entity(models.Model):
     is_deleted = models.BooleanField(default=False, db_index=True)
     deleted_at = models.DateTimeField(null=True, blank=True)
 
+    # Chosen by the team for the printed poster (not everything fits on paper).
+    in_printed_guide = models.BooleanField('Sale en la guía impresa', default=False, db_index=True)
+
     # Manual merge of duplicates: submissions for this name go to the target.
     merged_into = models.ForeignKey(
         'self', null=True, blank=True, on_delete=models.SET_NULL, related_name='merged_entities'

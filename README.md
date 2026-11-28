@@ -25,10 +25,10 @@ python -m venv .venv
 
 ## Despliegue en Render
 
-Configura el comando de compilación del servicio para instalar dependencias y recopilar los archivos estáticos:
+Configura el comando de compilación del servicio para instalar dependencias, recopilar los archivos estáticos y aplicar las migraciones:
 
 ```sh
-pip install -r requirements.txt && python manage.py collectstatic --no-input
+pip install -r requirements.txt && python manage.py collectstatic --no-input && python manage.py migrate --no-input
 ```
 
 Usa `gunicorn config.wsgi:application` como comando de inicio. WhiteNoise sirve los archivos recopilados en producción.

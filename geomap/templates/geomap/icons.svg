@@ -39,6 +39,19 @@
   <symbol id="icon-locate" viewBox="0 0 24 24">
     <circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/>
   </symbol>
+  <!-- Service flags (printed guide) -->
+  <symbol id="icon-women" viewBox="0 0 24 24">
+    <circle cx="12" cy="5" r="2.5"/><path d="M12 9l-4.5 8h9z"/><path d="M10.5 17v4"/><path d="M13.5 17v4"/>
+  </symbol>
+  <symbol id="icon-dog" viewBox="0 0 24 24">
+    <path d="M10 5l-1.5 3H6a2 2 0 0 0-2 2v1l3 1"/><path d="M8.5 8L7 4"/><path d="M7 12v8"/><path d="M7 15h9"/><path d="M16 12v8"/><path d="M16 12c2 0 3-1 3-3V7"/><path d="M7 12h9"/>
+  </symbol>
+  <symbol id="icon-print" viewBox="0 0 24 24">
+    <path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/><path d="M17.5 12h.01"/>
+  </symbol>
+  <symbol id="icon-poster" viewBox="0 0 24 24">
+    <path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15"/><path d="M15 6v15"/>
+  </symbol>
   <!-- Same target as icon-locate, crossed out -->
   <symbol id="icon-locate-off" viewBox="0 0 24 24">
     <path d="M7.5 6.6A7 7 0 0 1 17.4 16.5"/><path d="M16.4 17.5A7 7 0 0 1 6.5 7.6"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/><path d="m3 3 18 18"/>

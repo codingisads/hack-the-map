@@ -280,7 +280,7 @@ def _import_one(item, batch, result):
     else:
         entity = find_entity(name)
         if entity is None:
-            entity = Entity(name=name)
+            entity = Entity(name=name, in_printed_guide=True)
             created = True
 
     if created:

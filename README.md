@@ -8,7 +8,7 @@ Django project with a backoffice to manage entities (imported from an Excel expo
 config/     project settings and root URLs
 backoffice/ Django app scaffold for backoffice-specific features
 entities/   entity data model, Excel import, and current backoffice views
-geomap/     interactive map (pending)
+geomap/     public interactive map and its JSON API
 templates/  shared templates
 static/     shared static files
 ```
@@ -37,8 +37,25 @@ Open the entity list at `/backoffice/`. Select an entity to edit its name, addre
 - Every change is logged in the entity's timeline (`EntityEvent`).
 - Columns are mapped by position (`entities/excel/columns.py`). If the form layout changes, the import is rejected with the list of mismatching columns.
 
+## Map
+
+Public map at `/map/` (Leaflet + OpenStreetMap tiles). It never loads every entity at once:
+
+- `GET /map/api/entities/?bbox=west,south,east,north[&services=food,sleep][&limit=300]` returns only the active, located entities inside the visible area, as GeoJSON points (id, name, available services). `bbox` is required; responses are capped at 500 and flagged `truncated` when cut.
+- `GET /map/api/entities/<id>/` returns one entity's public card. It is fetched only when a marker is clicked.
+- Contact person and e-mail are never exposed by the map API.
+
 ## Tests
 
 ```powershell
 .\.venv\Scripts\python.exe manage.py test
+```
+
+## Before pushing changes
+
+Pull the latest changes before pushing your work:
+
+```powershell
+git pull
+git push
 ```

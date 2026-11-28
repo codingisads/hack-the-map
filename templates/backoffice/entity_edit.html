@@ -1,19 +1,25 @@
 {% extends "base.html" %}
 
-{% block title %}{{ entity.name|default:"Entitat" }}{% endblock %}
+{% block title %}{% if is_create %}Crear entidad{% else %}{{ entity.name|default:"Entitat" }}{% endif %}{% endblock %}
 
 {% block content %}
   <a class="bo-back-link" href="{% url 'backoffice:entity_list' %}">← Volver a entidades</a>
   <header class="bo-page-header bo-edit-header">
     <div>
-      <p class="bo-eyebrow">EDITAR ENTIDAD</p>
-      <h1>{{ entity.name|default:"Entitat" }}</h1>
-      <p class="bo-subtitle">Actualiza los datos básicos y los horarios de sus servicios.</p>
+      {% if is_create %}
+        <p class="bo-eyebrow">NUEVA ENTIDAD</p>
+        <h1>Crear entidad</h1>
+        <p class="bo-subtitle">Introduce la información de la entidad y sus datos de contacto.</p>
+      {% else %}
+        <p class="bo-eyebrow">EDITAR ENTIDAD</p>
+        <h1>{{ entity.name|default:"Entitat" }}</h1>
+        <p class="bo-subtitle">Actualiza los datos básicos y los horarios de sus servicios.</p>
+      {% endif %}
     </div>
   </header>
 
   <div class="bo-edit-card">
-    <form method="post" id="entity-edit-form">
+    <form method="post" id="entity-edit-form"{% if not is_create %} action="{% url 'backoffice:entity_edit' entity.pk %}"{% endif %}>
       {% csrf_token %}
       {% if form.non_field_errors %}
         <div class="alert alert-danger">{{ form.non_field_errors }}</div>
@@ -21,51 +27,53 @@
 
       <section class="bo-form-section">
         <h2>Datos de la entidad</h2>
-        <div class="bo-form-field">
-          <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
-          {{ form.name }}
-          {% for error in form.name.errors %}<div class="bo-field-error">{{ error }}</div>{% endfor %}
-        </div>
-        <div class="bo-form-field">
-          <label for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>
-          {{ form.address }}
-          {% for error in form.address.errors %}<div class="bo-field-error">{{ error }}</div>{% endfor %}
-        </div>
-      </section>
-
-      <section class="bo-form-section">
-        <h2>Horarios</h2>
-        {{ formset.management_form }}
-        {% if formset.non_form_errors %}
-          <div class="alert alert-danger">{{ formset.non_form_errors }}</div>
-        {% endif %}
-        {% for service_form in formset %}
+        {% for field in form %}
           <div class="bo-form-field">
-            {% for hidden in service_form.hidden_fields %}{{ hidden }}{% endfor %}
-            <label for="{{ service_form.schedule.id_for_label }}">
-              {{ service_form.instance.get_category_display }}
-            </label>
-            {{ service_form.schedule }}
-            {% for error in service_form.schedule.errors %}<div class="bo-field-error">{{ error }}</div>{% endfor %}
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<p class="bo-muted">{{ field.help_text }}</p>{% endif %}
+            {% for error in field.errors %}<div class="bo-field-error">{{ error }}</div>{% endfor %}
           </div>
-        {% empty %}
-          <p class="bo-muted">Esta entidad aún no tiene servicios u horarios asociados.</p>
         {% endfor %}
       </section>
+
+      {% if formset %}
+        <section class="bo-form-section">
+          <h2>Horarios</h2>
+          {{ formset.management_form }}
+          {% if formset.non_form_errors %}
+            <div class="alert alert-danger">{{ formset.non_form_errors }}</div>
+          {% endif %}
+          {% for service_form in formset %}
+            <div class="bo-form-field">
+              {% for hidden in service_form.hidden_fields %}{{ hidden }}{% endfor %}
+              <label for="{{ service_form.schedule.id_for_label }}">
+                {{ service_form.instance.get_category_display }}
+              </label>
+              {{ service_form.schedule }}
+              {% for error in service_form.schedule.errors %}<div class="bo-field-error">{{ error }}</div>{% endfor %}
+            </div>
+          {% empty %}
+            <p class="bo-muted">Esta entidad aún no tiene servicios u horarios asociados.</p>
+          {% endfor %}
+        </section>
+      {% endif %}
     </form>
 
     <footer class="bo-form-actions">
-      <form
-        method="post"
-        action="{% url 'backoffice:entity_edit' entity.pk %}"
-        onsubmit="return confirm('¿Quieres eliminar esta entidad?');"
-      >
-        {% csrf_token %}
-        <button class="btn bo-delete-button" type="submit" name="action" value="delete">Eliminar entidad</button>
-      </form>
+      {% if not is_create %}
+        <form
+          method="post"
+          action="{% url 'backoffice:entity_edit' entity.pk %}"
+          onsubmit="return confirm('¿Quieres eliminar esta entidad?');"
+        >
+          {% csrf_token %}
+          <button class="btn bo-delete-button" type="submit" name="action" value="delete">Eliminar entidad</button>
+        </form>
+      {% endif %}
       <div class="bo-form-actions-right">
         <a class="btn btn-light" href="{% url 'backoffice:entity_list' %}">Cancelar</a>
-        <button class="btn btn-primary" type="submit" form="entity-edit-form">Guardar cambios</button>
+        <button class="btn btn-primary" type="submit" form="entity-edit-form">{% if is_create %}Crear entidad{% else %}Guardar cambios{% endif %}</button>
       </div>
     </footer>
   </div>

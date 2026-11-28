@@ -16,6 +16,7 @@ from entities.forms import (
     SERVICE_FIELD_LABELS,
 )
 from entities.models import Access, Entity, EntityEvent, EntityUpdateRequest, ServiceCategory
+from entities.state import normalize_name
 from entities.updates import UpdateConflict, approve_update_request, request_changes
 
 from .forms import (
@@ -139,7 +140,9 @@ def entity_edit(request, pk):
                         })
 
             with transaction.atomic():
-                form.save()
+                entity = form.save(commit=False)
+                entity.normalized_name = normalize_name(entity.name)
+                entity.save()
                 formset.save()
                 if changes:
                     EntityEvent.objects.create(
@@ -162,6 +165,33 @@ def entity_edit(request, pk):
         request,
         'backoffice/entity_edit.html',
         {'entity': entity, 'form': form, 'formset': formset},
+    )
+
+
+@login_required
+def entity_create(request):
+    if request.method == 'POST':
+        form = EntityForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                entity = form.save(commit=False)
+                entity.normalized_name = normalize_name(entity.name)
+                entity.save()
+                EntityEvent.objects.create(
+                    entity=entity,
+                    action=EntityEvent.Action.CREATED,
+                    source=EntityEvent.Source.MANUAL,
+                    user=request.user,
+                )
+            messages.success(request, 'La nueva entidad se ha creado.')
+            return redirect('backoffice:entity_edit', pk=entity.pk)
+    else:
+        form = EntityForm()
+
+    return render(
+        request,
+        'backoffice/entity_edit.html',
+        {'entity': None, 'form': form, 'formset': None, 'is_create': True},
     )
 
 

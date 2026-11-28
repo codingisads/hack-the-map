@@ -6,7 +6,8 @@ Django project with a backoffice to manage entities (imported from an Excel expo
 
 ```
 config/     project settings and root URLs
-entities/   entity data model, Excel import, backoffice (list, detail, history)
+backoffice/ Django app scaffold for backoffice-specific features
+entities/   entity data model, Excel import, and current backoffice views
 geomap/     interactive map (pending)
 templates/  shared templates
 static/     shared static files

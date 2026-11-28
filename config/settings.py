@@ -39,7 +39,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     # Local apps
-    'entities',  # entity data model, Excel import, backoffice
+    'entities',  # entity data model and Excel import
+    'backoffice',
     'geomap',    # interactive map (fed by entities)
 ]
 

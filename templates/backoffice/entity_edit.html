@@ -12,60 +12,61 @@
     </div>
   </header>
 
-  <form method="post" class="bo-edit-card">
-    {% csrf_token %}
-    {% if form.non_field_errors %}
-      <div class="alert alert-danger">{{ form.non_field_errors }}</div>
-    {% endif %}
-
-    <section class="bo-form-section">
-      <h2>Datos de la entidad</h2>
-      <div class="bo-form-field">
-        <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
-        {{ form.name }}
-        {% for error in form.name.errors %}<div class="bo-field-error">{{ error }}</div>{% endfor %}
-      </div>
-      <div class="bo-form-field">
-        <label for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>
-        {{ form.address }}
-        {% for error in form.address.errors %}<div class="bo-field-error">{{ error }}</div>{% endfor %}
-      </div>
-    </section>
-
-    <section class="bo-form-section">
-      <h2>Horarios</h2>
-      {{ formset.management_form }}
-      {% if formset.non_form_errors %}
-        <div class="alert alert-danger">{{ formset.non_form_errors }}</div>
+  <div class="bo-edit-card">
+    <form method="post" id="entity-edit-form">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
       {% endif %}
-      {% for service_form in formset %}
+
+      <section class="bo-form-section">
+        <h2>Datos de la entidad</h2>
         <div class="bo-form-field">
-          {% for hidden in service_form.hidden_fields %}{{ hidden }}{% endfor %}
-          <label for="{{ service_form.schedule.id_for_label }}">
-            {{ service_form.instance.get_category_display }} · Horario
-          </label>
-          {{ service_form.schedule }}
-          {% for error in service_form.schedule.errors %}<div class="bo-field-error">{{ error }}</div>{% endfor %}
+          <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+          {{ form.name }}
+          {% for error in form.name.errors %}<div class="bo-field-error">{{ error }}</div>{% endfor %}
         </div>
-      {% empty %}
-        <p class="bo-muted">Esta entidad aún no tiene servicios u horarios asociados.</p>
-      {% endfor %}
-    </section>
+        <div class="bo-form-field">
+          <label for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>
+          {{ form.address }}
+          {% for error in form.address.errors %}<div class="bo-field-error">{{ error }}</div>{% endfor %}
+        </div>
+      </section>
+
+      <section class="bo-form-section">
+        <h2>Horarios</h2>
+        {{ formset.management_form }}
+        {% if formset.non_form_errors %}
+          <div class="alert alert-danger">{{ formset.non_form_errors }}</div>
+        {% endif %}
+        {% for service_form in formset %}
+          <div class="bo-form-field">
+            {% for hidden in service_form.hidden_fields %}{{ hidden }}{% endfor %}
+            <label for="{{ service_form.schedule.id_for_label }}">
+              {{ service_form.instance.get_category_display }}
+            </label>
+            {{ service_form.schedule }}
+            {% for error in service_form.schedule.errors %}<div class="bo-field-error">{{ error }}</div>{% endfor %}
+          </div>
+        {% empty %}
+          <p class="bo-muted">Esta entidad aún no tiene servicios u horarios asociados.</p>
+        {% endfor %}
+      </section>
+    </form>
 
     <footer class="bo-form-actions">
-      <a class="btn btn-light" href="{% url 'backoffice:entity_list' %}">Cancelar</a>
-      <button class="btn btn-primary" type="submit">Guardar cambios</button>
+      <form
+        method="post"
+        action="{% url 'backoffice:entity_edit' entity.pk %}"
+        onsubmit="return confirm('¿Quieres eliminar esta entidad?');"
+      >
+        {% csrf_token %}
+        <button class="btn bo-delete-button" type="submit" name="action" value="delete">Eliminar entidad</button>
+      </form>
+      <div class="bo-form-actions-right">
+        <a class="btn btn-light" href="{% url 'backoffice:entity_list' %}">Cancelar</a>
+        <button class="btn btn-primary" type="submit" form="entity-edit-form">Guardar cambios</button>
+      </div>
     </footer>
-  </form>
-
-  <div class="bo-danger-zone">
-    <form
-      method="post"
-      action="{% url 'backoffice:entity_edit' entity.pk %}"
-      onsubmit="return confirm('¿Quieres eliminar esta entidad?');"
-    >
-      {% csrf_token %}
-      <button class="btn btn-outline-danger" type="submit" name="action" value="delete">Eliminar entidad</button>
-    </form>
   </div>
 {% endblock %}

@@ -130,6 +130,7 @@ class BackofficeEntityViewsTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Dirección')
         self.assertContains(response, 'Horario')
+        self.assertNotContains(response, '· Horario')
         self.assertContains(response, 'Eliminar entidad')
 
     def test_entity_list_hides_inactive_entities(self):

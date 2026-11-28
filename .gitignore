@@ -19,6 +19,9 @@ staticfiles/
 *.xlsx
 *.xls
 
+# Local font archives; extracted licensed font files are used by the app.
+static/fonts/*.zip
+
 # Editors / OS
 .vscode/
 .idea/

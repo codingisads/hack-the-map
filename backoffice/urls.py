@@ -6,6 +6,7 @@ app_name = 'backoffice'
 
 urlpatterns = [
     path('', views.entity_list, name='entity_list'),
+    path('entidades/nueva/', views.entity_create, name='entity_create'),
     path('actualizaciones/', views.entity_update_list, name='entity_update_list'),
     path(
         'actualizaciones/historial/',

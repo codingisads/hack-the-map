@@ -133,6 +133,42 @@ class BackofficeEntityViewsTests(TestCase):
         self.assertNotContains(response, '· Horario')
         self.assertContains(response, 'Eliminar entidad')
 
+    def test_create_page_links_and_creates_entity(self):
+        self.client.force_login(self.user)
+
+        list_response = self.client.get(reverse('backoffice:entity_list'))
+        self.assertContains(list_response, 'Crear entidad nueva')
+        self.assertContains(
+            list_response, reverse('backoffice:entity_create')
+        )
+
+        create_response = self.client.get(reverse('backoffice:entity_create'))
+        self.assertEqual(create_response.status_code, 200)
+        self.assertContains(create_response, 'NUEVA ENTIDAD')
+        self.assertContains(create_response, 'Ciudad')
+
+        response = self.client.post(
+            reverse('backoffice:entity_create'),
+            {
+                'name': 'Nueva entidad',
+                'address': 'Carrer Nou, 10',
+                'city': 'Barcelona',
+                'contact_email': 'contacto@example.com',
+            },
+        )
+
+        entity = Entity.objects.get(name='Nueva entidad')
+        self.assertEqual(entity.normalized_name, 'nueva entidad')
+        self.assertEqual(entity.address, 'Carrer Nou, 10')
+        self.assertEqual(entity.city, 'Barcelona')
+        self.assertRedirects(
+            response, reverse('backoffice:entity_edit', args=[entity.pk])
+        )
+        event = entity.events.get()
+        self.assertEqual(event.action, EntityEvent.Action.CREATED)
+        self.assertEqual(event.source, EntityEvent.Source.MANUAL)
+        self.assertEqual(event.user, self.user)
+
     def test_entity_list_hides_inactive_entities(self):
         self.client.force_login(self.user)
         self.entity.soft_delete()

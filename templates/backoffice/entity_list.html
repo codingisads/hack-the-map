@@ -12,6 +12,7 @@
       {% if user.is_staff %}
         <a class="btn btn-outline-primary" href="{% url 'backoffice:entity_update_list' %}">Revisar propuestas</a>
       {% endif %}
+      <a class="btn btn-primary" href="{% url 'backoffice:entity_create' %}">Crear entidad nueva</a>
     </header>
 
     <form class="bo-search" method="get" role="search" aria-label="Buscar entidades">

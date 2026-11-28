@@ -41,14 +41,50 @@ class RegistrationForm(UserCreationForm):
 class EntityForm(forms.ModelForm):
     class Meta:
         model = Entity
-        fields = ('name', 'address')
+        fields = (
+            'name',
+            'short_name',
+            'program',
+            'address',
+            'how_to_get_there',
+            'city',
+            'postal_code',
+            'latitude',
+            'longitude',
+            'google_maps_url',
+            'contact_person',
+            'contact_email',
+            'other_addresses',
+        )
         labels = {
             'name': 'Nombre',
+            'short_name': 'Nombre abreviado',
+            'program': 'Programa',
             'address': 'Dirección',
+            'how_to_get_there': 'Cómo llegar',
+            'city': 'Ciudad',
+            'postal_code': 'Código postal',
+            'latitude': 'Latitud',
+            'longitude': 'Longitud',
+            'google_maps_url': 'Enlace a Google Maps',
+            'contact_person': 'Persona de contacto',
+            'contact_email': 'Correo electrónico',
+            'other_addresses': 'Otras direcciones',
         }
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control'}),
+            'short_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'program': forms.Select(attrs={'class': 'form-select'}),
             'address': forms.TextInput(attrs={'class': 'form-control'}),
+            'how_to_get_there': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'city': forms.TextInput(attrs={'class': 'form-control'}),
+            'postal_code': forms.TextInput(attrs={'class': 'form-control'}),
+            'latitude': forms.NumberInput(attrs={'class': 'form-control'}),
+            'longitude': forms.NumberInput(attrs={'class': 'form-control'}),
+            'google_maps_url': forms.URLInput(attrs={'class': 'form-control'}),
+            'contact_person': forms.TextInput(attrs={'class': 'form-control'}),
+            'contact_email': forms.EmailInput(attrs={'class': 'form-control'}),
+            'other_addresses': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
         }
 
 

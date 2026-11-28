@@ -18,5 +18,26 @@ static/     shared static files
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py createsuperuser
 .\.venv\Scripts\python.exe manage.py runserver
+```
+
+## Importing the Excel export
+
+Upload the form export (.xlsx) at `/backoffice/imports/`, or from the command line:
+
+```powershell
+.\.venv\Scripts\python.exe manage.py import_excel path\to\export.xlsx
+```
+
+- Each row is stored as a submission, identified by its `Submission ID`; re-importing the same file adds nothing.
+- Rows are grouped into entities by normalised name (case, accents and punctuation ignored).
+- The newest submission becomes the entity's current state. Empty fields keep the previous value; older submissions are kept as history.
+- Every change is logged in the entity's timeline (`EntityEvent`).
+- Columns are mapped by position (`entities/excel/columns.py`). If the form layout changes, the import is rejected with the list of mismatching columns.
+
+## Tests
+
+```powershell
+.\.venv\Scripts\python.exe manage.py test
 ```

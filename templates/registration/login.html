@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Accés{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-sm-8 col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h4 mb-3">Accés al backoffice</h1>
+        {% if form.errors %}
+          <div class="alert alert-danger">Usuari o contrasenya incorrectes.</div>
+        {% endif %}
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label" for="id_username">Usuari</label>
+            <input class="form-control" type="text" name="username" id="id_username" autofocus required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="id_password">Contrasenya</label>
+            <input class="form-control" type="password" name="password" id="id_password" required>
+          </div>
+          <input type="hidden" name="next" value="{{ next }}">
+          <button class="btn btn-primary w-100">Entrar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

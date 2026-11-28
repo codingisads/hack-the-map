@@ -30,7 +30,7 @@
 [hidden] { display: none !important; }  /* classes with display: must not override hidden */
 html, body { height: 100%; margin: 0; }
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans);
   font-size: 1rem;
   line-height: 1.45;
   color: var(--text);

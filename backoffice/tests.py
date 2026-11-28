@@ -32,10 +32,9 @@ class BackofficeEntityViewsTests(TestCase):
         response = self.client.get(reverse('backoffice:entity_list'))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Entitat de prova')
-        self.assertContains(
-            response, reverse('backoffice:entity_edit', args=[self.entity.pk])
-        )
+        self.assertContains(response, '<span class="bo-entity-name">Entitat de prova</span>')
+        self.assertContains(response, 'aria-label="Editar Entitat de prova"')
+        self.assertContains(response, reverse('backoffice:entity_edit', args=[self.entity.pk]))
         self.assertContains(response, 'Histórico importaciones')
         self.assertContains(response, reverse('entities:import_history'))
 
@@ -65,8 +64,61 @@ class BackofficeEntityViewsTests(TestCase):
             reverse('backoffice:entity_list'), {'q': 'does not exist'}
         )
 
-        self.assertContains(response, 'No hay resultados')
+        self.assertContains(response, 'No encontramos coincidencias')
         self.assertContains(response, 'Mostrar todas las entidades')
+
+    def test_entity_list_sorts_columns_ascending_and_descending(self):
+        self.client.force_login(self.user)
+        self.entity.name = 'Zulu entity'
+        self.entity.save(update_fields=['name'])
+        first = Entity.objects.create(
+            name='Alpha entity',
+            normalized_name='alpha entity',
+            address='Main Street',
+            city='Barcelona',
+        )
+
+        ascending = self.client.get(
+            reverse('backoffice:entity_list'),
+            {'sort': 'name', 'direction': 'asc'},
+        )
+        descending = self.client.get(
+            reverse('backoffice:entity_list'),
+            {'sort': 'name', 'direction': 'desc'},
+        )
+
+        self.assertEqual(
+            [entity.pk for entity in ascending.context['page_obj'].object_list],
+            [first.pk, self.entity.pk],
+        )
+        self.assertEqual(
+            [entity.pk for entity in descending.context['page_obj'].object_list],
+            [self.entity.pk, first.pk],
+        )
+        self.assertContains(ascending, 'aria-sort="ascending"')
+        self.assertContains(descending, 'aria-sort="descending"')
+
+    def test_entity_list_paginates_at_30_and_preserves_filters(self):
+        self.client.force_login(self.user)
+        for index in range(31):
+            Entity.objects.create(
+                name=f'Entidad {index:02d}',
+                normalized_name=f'entidad {index:02d}',
+            )
+
+        first_page = self.client.get(
+            reverse('backoffice:entity_list'),
+            {'q': 'Entidad', 'sort': 'name', 'direction': 'asc'},
+        )
+        second_page = self.client.get(
+            reverse('backoffice:entity_list'),
+            {'q': 'Entidad', 'sort': 'name', 'direction': 'asc', 'page': '2'},
+        )
+
+        self.assertEqual(first_page.context['page_obj'].paginator.per_page, 30)
+        self.assertEqual(len(first_page.context['page_obj'].object_list), 30)
+        self.assertEqual(len(second_page.context['page_obj'].object_list), 1)
+        self.assertContains(first_page, 'page=2')
 
     def test_edit_page_loads(self):
         self.client.force_login(self.user)

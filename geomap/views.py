@@ -55,7 +55,8 @@ def print_selection(request):
             rows = _within(with_services(map_entities(), services), lat, lng, radius)
             rows.sort(key=lambda row: row['distance_m'])
             point = {'lat': lat, 'lng': lng, 'radius': radius}
-            title = f'Recursos a menos de {_radius_label(radius)} de {label}'
+            place = f'del {label[3:]}' if label.startswith('el ') else f'de {label}'  # "del punto elegido"
+            title = f'Recursos a menos de {_radius_label(radius)} {place}'
             bounds = None
         elif 'bbox' in request.GET:
             west, south, east, north = parse_bbox(request.GET['bbox'])

@@ -753,14 +753,14 @@ nav.navbar {
     grid-template-columns: 1fr;
   }
 
-<<<<<<< Updated upstream
   .public-form-hero {
     min-height: 100px;
   }
 
   .public-form-intro {
     padding: 2rem 1.25rem;
-=======
+  }
+
   .bo-form-actions {
     align-items: stretch;
     flex-direction: column-reverse;
@@ -768,7 +768,6 @@ nav.navbar {
 
   .bo-form-actions-right {
     justify-content: flex-end;
->>>>>>> Stashed changes
   }
 }
 
